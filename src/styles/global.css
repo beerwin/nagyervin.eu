@@ -319,7 +319,6 @@ blockquote {
 
 .site-nav {
   margin-top: 2.5rem;
-  flex: 1;
 }
 
 .site-nav ul {
@@ -384,6 +383,187 @@ blockquote {
   display: flex;
   justify-content: flex-end;
   padding: 1.5rem 2rem 0;
+  margin-top: auto;
+}
+
+/* ---------- aicms card, under the navigation ---------- */
+@property --promo-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.promo {
+  padding: 1.75rem 1.5rem 0 1.5rem;
+}
+
+.promo-card {
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 1.1rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.05);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--side-muted);
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s;
+}
+
+/* A thin gradient border in aicms blue and the site's yellow, turning slowly. */
+.promo-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--promo-angle), #244ceb, #5aa8ff, var(--spark), #244ceb 70%, #244ceb);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: promo-spin 10s linear infinite;
+}
+
+@keyframes promo-spin {
+  to {
+    --promo-angle: 360deg;
+  }
+}
+
+.promo-card:hover {
+  transform: translateY(-2px);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.promo-card p {
+  margin: 0;
+}
+
+.promo-kicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--spark);
+  margin-bottom: 0.6rem !important;
+}
+
+.promo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.promo-icon {
+  width: 2.25rem;
+  height: auto;
+  border-radius: 0.55rem;
+  box-shadow: 0 6px 16px -6px rgb(36 76 235 / 0.8);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.promo-card:hover .promo-icon {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.promo-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.promo-title a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* The title link covers the card, so the whole card is clickable. */
+.promo-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.promo-title a:focus-visible {
+  outline: none;
+}
+
+.promo-card:has(.promo-title a:focus-visible) {
+  outline: 2px solid var(--spark);
+  outline-offset: 3px;
+}
+
+.promo-text {
+  color: var(--side-ink);
+}
+
+.promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem !important;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #9cc2ff;
+}
+
+.promo-cta svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.promo-card:hover .promo-cta svg {
+  transform: translateX(4px);
+}
+
+.promo-by {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.6rem !important;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 0.8rem;
+}
+
+.promo-by a {
+  color: var(--side-ink);
+}
+
+/* Short desktop screens: keep the card compact so the sidebar fits. */
+@media (min-width: 56.3rem) and (max-height: 820px) {
+  .sidebar {
+    padding-top: 1.25rem;
+  }
+
+  .site-nav {
+    margin-top: 1.5rem;
+  }
+
+  .site-nav a {
+    padding-block: 0.45rem;
+  }
+
+  .site-nav .sections a {
+    padding-block: 0.2rem;
+  }
+
+  .promo {
+    padding-top: 1rem;
+  }
+
+  .promo-by {
+    display: none;
+  }
 }
 
 .theme-toggle {
@@ -1568,8 +1748,14 @@ h3.subhead {
   }
 
   .site-nav,
+  .promo,
   .sidebar-tools {
     grid-column: 1 / -1;
+  }
+
+  .promo {
+    padding: 0.75rem 0 0;
+    max-width: 26rem;
   }
 
   .site-nav {
@@ -1602,6 +1788,7 @@ h3.subhead {
 
   /* With JS the menu starts closed; without JS it stays open. */
   .js .sidebar:not(.open) .site-nav,
+  .js .sidebar:not(.open) .promo,
   .js .sidebar:not(.open) .sidebar-tools {
     display: none;
   }
@@ -1644,6 +1831,10 @@ h3.subhead {
 
   .globe-satellite {
     display: none;
+  }
+
+  .promo-card::before {
+    animation-play-state: paused;
   }
 
   .cf-anim {

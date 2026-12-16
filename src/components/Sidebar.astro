@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { projects } from '../data/projects';
+import AicmsCard from './AicmsCard.astro';
 
 export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'none';
 
@@ -67,6 +68,8 @@ const pages: { id: PageId; label: string; href: string }[] = [
       }
     </ul>
   </nav>
+
+  <AicmsCard />
 
   <div class="sidebar-tools">
     <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
