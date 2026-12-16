@@ -1387,7 +1387,7 @@ h3.subhead {
 
 .release {
   position: relative;
-  padding: 0 0 2rem;
+  padding: 0 0 2.5rem;
 }
 
 .release::before {
@@ -1400,6 +1400,7 @@ h3.subhead {
   border-radius: 50%;
   background: var(--page-bg);
   border: 3px solid var(--accent);
+  z-index: 1;
 }
 
 /* The newest release pulses. */
@@ -1413,6 +1414,7 @@ h3.subhead {
   border-radius: 50%;
   border: 2px solid var(--accent);
   animation: ping 2.4s var(--ease-out) infinite;
+  z-index: 1;
 }
 
 @keyframes ping {
@@ -1427,12 +1429,36 @@ h3.subhead {
 }
 
 .release-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  margin-bottom: 0.5rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+/* A branch leaves the dot, bends under the title row and fades out to the right,
+   so each release reads as its own block. It starts on the spine (.releases::before). */
+.release-head::after {
+  content: '';
+  position: absolute;
+  left: calc(0.6rem - 2.25rem);
+  top: calc(0.3rem + 7px);
+  right: 0;
+  bottom: 0;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  border-bottom-left-radius: 1rem;
+  mask-image: linear-gradient(90deg, #000 0, #000 30%, transparent 100%);
+  pointer-events: none;
+  transition: clip-path 1.1s var(--ease-out) 0.25s;
+}
+
+/* It draws out towards the right as the release scrolls in. */
+.motion .release.reveal:not(.in) .release-head::after {
+  clip-path: inset(0 100% 0 0);
 }
 
 .release-head h3 {
@@ -1503,6 +1529,7 @@ h3.subhead {
 
   .sidebar {
     z-index: 10;
+    background: var(--side-bg);
     height: auto;
     overflow: visible;
     padding: 0.6rem 1rem;
