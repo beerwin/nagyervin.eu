@@ -1,0 +1,18 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  lang: 'js' | 'html' | 'sh';
+  title: string;
+}
+const { code, lang, title } = Astro.props;
+---
+
+<figure class="code-window">
+  <figcaption>
+    <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    {title}
+  </figcaption>
+  <Code code={code.trim()} lang={lang} theme="github-dark-default" />
+</figure>

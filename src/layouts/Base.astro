@@ -60,6 +60,7 @@ const ogImage = new URL('/og.png', Astro.site);
     <div class="shell">
       <Sidebar current={current} sections={sections} />
       <main id="main" class="pane" tabindex="-1">
+        <slot name="hero" />
         <div class="content">
           <slot />
         </div>
@@ -68,8 +69,46 @@ const ogImage = new URL('/og.png', Astro.site);
             NjDesktop 2, NE-Chunk-Uploader and the <a href="https://github.com/beerwin/nagyervin.eu">source code of this site</a>
             are licensed under the MIT license.
           </p>
+          <p><a href="#main" class="to-top">Back to top ↑</a></p>
         </footer>
       </main>
     </div>
+
+    <!-- Scroll reveals and counters. Without JS, or with reduced motion, everything is simply shown. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const items = document.querySelectorAll('.reveal');
+        const counters = document.querySelectorAll('[data-count]');
+        if (reduce || !('IntersectionObserver' in window)) {
+          items.forEach((el) => el.classList.add('in'));
+          return;
+        }
+        root.classList.add('motion');
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+        counters.forEach((el) => {
+          const end = Number(el.dataset.count);
+          const start = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / 1400);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(tick);
+        });
+      })();
+    </script>
   </body>
 </html>

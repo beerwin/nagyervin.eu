@@ -19,10 +19,10 @@ const rendered = await Promise.all(releases.map(async (r) => ({ r, Content: (awa
 
 <div class="releases">
   {
-    rendered.map(({ r, Content }) => {
+    rendered.map(({ r, Content }, i) => {
       const npm = npmVersionUrl(r);
       return (
-        <article class="release" id={releaseAnchor(r)}>
+        <article class:list={['release', 'reveal', { security: r.data.security }]} id={releaseAnchor(r)} style={`--d:${Math.min(i, 4) * 70}`}>
           <div class="release-head">
             <h3>{releaseTitle(r)}</h3>
             <div class="release-meta">

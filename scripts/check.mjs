@@ -102,7 +102,8 @@ console.log(`links: checked ${hrefs.size} internal links`);
 // ---- Accessibility (axe), both themes ----
 // The theme comes from prefers-color-scheme at load, as it does for visitors (no mid-transition colours).
 for (const theme of ['light', 'dark']) {
-  const themed = await browser.newContext({ colorScheme: theme });
+  // Reduced motion: every element is shown and still, so contrast is measured on final colours.
+  const themed = await browser.newContext({ colorScheme: theme, reducedMotion: 'reduce' });
   const tp = await themed.newPage();
   for (const path of pages) {
     await tp.goto(base + path);
@@ -155,6 +156,15 @@ if (takeScreens) {
       for (const path of pages.slice(0, 3)) {
         await p.goto(base + path);
         await p.evaluate(() => document.fonts.ready);
+        // Scroll through so every scroll reveal fires, then let the entrance animations finish.
+        await p.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 300) {
+            window.scrollTo({ top: y, behavior: 'instant' });
+            await new Promise((r) => setTimeout(r, 40));
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+        await p.waitForTimeout(1600);
         const name = (path === '/' ? 'home' : path.slice(1, -5)) + `-${width}-${theme}.png`;
         await p.screenshot({ path: join(screensDir, name), fullPage: width !== 1440 });
       }

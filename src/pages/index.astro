@@ -1,12 +1,19 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import ChunkFlow from '../components/ChunkFlow.astro';
+import Globe from '../components/Globe.astro';
+import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ReleaseList from '../components/ReleaseList.astro';
 import { projects } from '../data/projects';
-import { getLatestRelease } from '../data/releases';
+import { getLatestRelease, getReleases } from '../data/releases';
+import njShot from '../assets/njdesktop/clean-dark.png';
 
 const latest = await Promise.all([getLatestRelease('ne-chunk-uploader'), getLatestRelease('njdesktop')]);
 latest.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const all = await getReleases();
+const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').map((r) => r.data.date.getUTCFullYear()));
 ---
 
 <Base
@@ -18,38 +25,73 @@ latest.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
     { label: 'About', id: 'about' },
   ]}
 >
-  <header class="intro">
-    <h1>Nagy Ervin</h1>
-    <p class="lead">
-      Full-stack developer at <a href="https://lynxsolutions.eu">Lynx Solutions</a>. This is where I publish my
-      open-source JavaScript libraries.
-    </p>
+  <header slot="hero" class="hero home-hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="hero-hello rise" style="--i:0">Hi, I'm</p>
+        <h1 class="rise" style="--i:1">Nagy Ervin</h1>
+        <p class="hero-lead rise" style="--i:2">
+          Full-stack developer at <a href="https://lynxsolutions.eu">Lynx Solutions</a>. I also build open-source JavaScript
+          libraries: a desktop environment for the browser and a headless chunked file uploader.
+        </p>
+        <ul class="links rise" style="--i:3">
+          <li>
+            <a class="button bright" href="#projects"><Icon name="arrow" />See the projects</a>
+          </li>
+          <li>
+            <a class="button ghost" href="https://github.com/beerwin"><Icon name="github" />GitHub</a>
+          </li>
+        </ul>
+        <dl class="hero-stats rise" style="--i:4">
+          <div><dt>open-source libraries</dt><dd data-count="2">2</dd></div>
+          <div><dt>releases</dt><dd data-count={all.length}>{all.length}</dd></div>
+          <div><dt>NjDesktop 2 released</dt><dd>{njSince}</dd></div>
+        </dl>
+      </div>
+      <div class="hero-visual rise" style="--i:2">
+        <Globe />
+      </div>
+    </div>
   </header>
 
   <section id="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title">Projects</h2>
-    <div class="cards">
-      <ProjectCard project={projects.njdesktop} />
-      <ProjectCard project={projects['ne-chunk-uploader']} />
+    <h2 id="projects-title" class="reveal">Projects</h2>
+    <div class="showcase">
+      <ProjectCard project={projects.njdesktop}>
+        <Image
+          src={njShot}
+          alt="NjDesktop 2 in the Clean Dark theme, with a list view, a tree view and an icon list open."
+          widths={[480, 720, 960]}
+          sizes="(min-width: 1100px) 30rem, 100vw"
+        />
+      </ProjectCard>
+      <ProjectCard project={projects['ne-chunk-uploader']} delay={120}>
+        <div class="card-visual-blue"><ChunkFlow /></div>
+      </ProjectCard>
     </div>
   </section>
 
   <section id="news" aria-labelledby="news-title">
-    <h2 id="news-title">News</h2>
+    <h2 id="news-title" class="reveal">News</h2>
     <ReleaseList releases={latest} />
-    <p class="more-link">
+    <p class="more-link reveal">
       More news on <a href="/njdesktop.html#news">NjDesktop 2</a> and <a href="/ne-chunk-uploader.html#news">NE-Chunk-Uploader</a>
     </p>
   </section>
 
   <section id="about" aria-labelledby="about-title">
-    <h2 id="about-title">About</h2>
-    <p>
-      My name is Nagy Ervin and I'm a full-stack developer at <a href="https://lynxsolutions.eu">Lynx Solutions</a>.
-    </p>
-    <p>
-      NjDesktop 2 and NE-Chunk-Uploader are personal projects, published under the MIT license. Their source, and the
-      source of this site, is on <a href="https://github.com/beerwin">GitHub</a>.
-    </p>
+    <h2 id="about-title" class="reveal">About</h2>
+    <div class="about reveal">
+      <div>
+        <p>
+          My name is Nagy Ervin and I'm a full-stack developer at <a href="https://lynxsolutions.eu">Lynx Solutions</a>.
+        </p>
+        <p>
+          NjDesktop 2 and NE-Chunk-Uploader are personal projects, published under the MIT license. Their source, and the
+          source of this site, is on <a href="https://github.com/beerwin">GitHub</a>.
+        </p>
+      </div>
+      <a class="button" href="https://github.com/beerwin"><Icon name="github" />github.com/beerwin</a>
+    </div>
   </section>
 </Base>

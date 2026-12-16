@@ -1,0 +1,86 @@
+---
+/**
+ * The site's globe logo, redrawn as an animated SVG: a blue sphere inside a turning wire cage,
+ * with a satellite on a tilted orbit. Decorative only.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const R = 150; // cage radius
+const meridians = 6;
+const period = 14; // seconds for a full turn
+const latitudes = [-0.72, -0.38, 0, 0.38, 0.72].map((f) => {
+  const rx = R * Math.sqrt(1 - f * f);
+  return { cy: 200 + f * R, rx, ry: rx * 0.2 };
+});
+// Orbit: a tilted ellipse. The satellite runs along the front half (over the sphere) first, then behind it.
+const orbit = { rx: 186, ry: 44 };
+const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 + orbit.rx} 200`;
+const orbitBack = `M ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 + orbit.rx} 200`;
+const orbitFront = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 - orbit.rx} 200`;
+const tilt = 'rotate(-16 200 200)';
+---
+
+<div class:list={['globe', className]} aria-hidden="true">
+  <svg viewBox="0 0 400 400" focusable="false">
+    <defs>
+      <radialGradient id="globe-sphere" cx="36%" cy="30%" r="78%">
+        <stop offset="0" stop-color="#8cc0ff"></stop>
+        <stop offset="0.42" stop-color="#2a6fd6"></stop>
+        <stop offset="1" stop-color="#08245c"></stop>
+      </radialGradient>
+      <radialGradient id="globe-glow" r="50%">
+        <stop offset="0.55" stop-color="#5aa8ff" stop-opacity="0.45"></stop>
+        <stop offset="1" stop-color="#5aa8ff" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="globe-wire" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="1" stop-color="#a9bdd2"></stop>
+      </linearGradient>
+    </defs>
+
+    <circle cx="200" cy="200" r="198" fill="url(#globe-glow)"></circle>
+
+    <g transform={tilt} fill="none" stroke="#cfe3ff" stroke-opacity="0.35" stroke-width="2">
+      <path d={orbitBack}></path>
+    </g>
+    <g transform={tilt} class="globe-satellite">
+      <circle r="7" fill="#ffd166">
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath}></animateMotion>
+      </circle>
+    </g>
+
+    <circle cx="200" cy="200" r="134" fill="url(#globe-sphere)"></circle>
+    <ellipse cx="160" cy="140" rx="58" ry="34" fill="#ffffff" opacity="0.18" transform="rotate(-30 160 140)"></ellipse>
+
+    <g class="globe-cage" fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
+      {latitudes.map((l) => <ellipse cx="200" cy={l.cy} rx={l.rx} ry={l.ry} vector-effect="non-scaling-stroke"></ellipse>)}
+      {
+        Array.from({ length: meridians }, (_, i) => (
+          <ellipse
+            class="globe-meridian"
+            cx="200"
+            cy="200"
+            rx={R}
+            ry={R}
+            vector-effect="non-scaling-stroke"
+            style={`animation-delay: -${((i / meridians) * period) / 2}s; animation-duration: ${period}s`}
+          ></ellipse>
+        ))
+      }
+      <circle cx="200" cy="200" r={R} stroke-width="4"></circle>
+    </g>
+
+    <g transform={tilt} fill="none" stroke="#cfe3ff" stroke-opacity="0.8" stroke-width="2.5">
+      <path d={orbitFront}></path>
+    </g>
+    <g transform={tilt} class="globe-satellite">
+      <circle r="7" fill="#ffd166">
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath}></animateMotion>
+        <animate attributeName="opacity" values="1;0" keyTimes="0;0.5" calcMode="discrete" dur="9s" repeatCount="indefinite"></animate>
+      </circle>
+    </g>
+  </svg>
+</div>

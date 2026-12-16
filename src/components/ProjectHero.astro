@@ -1,0 +1,42 @@
+---
+import type { Project } from '../data/projects';
+import { formatDate, getLatestRelease, isoDate } from '../data/releases';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  project: Project;
+  /** Extra bottom space so the next block can overlap the band. */
+  overlap?: boolean;
+}
+
+const { project, overlap = false } = Astro.props;
+const latest = await getLatestRelease(project.id);
+const linkIcons: Record<string, IconName> = { 'Live demo': 'play', Documentation: 'book', GitHub: 'github', npm: 'package' };
+---
+
+<header class:list={['hero', 'project-hero', { 'has-overlap': overlap }]}>
+  <div class="hero-grid">
+    <div class="hero-text">
+      <p class="badges rise" style="--i:0">
+        <a class="badge" href="#news">v{latest.data.version}</a>
+        <span>released <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time></span>
+      </p>
+      <h1 class="rise" style="--i:1">{project.name}</h1>
+      <p class="hero-lead rise" style="--i:2">{project.tagline}</p>
+      <pre class="install rise" style="--i:3" aria-label="Install with npm"><code>npm install {project.npmPackage}</code></pre>
+      <ul class="links rise" style="--i:4">
+        {
+          project.links.map((link, i) => (
+            <li>
+              <a class:list={['button', i === 0 ? 'bright' : 'ghost']} href={link.href}>
+                <Icon name={linkIcons[link.label] ?? 'arrow'} />
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {Astro.slots.has('visual') && <div class="hero-visual rise" style="--i:2"><slot name="visual" /></div>}
+  </div>
+</header>
