@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectHeader from '../components/ProjectHeader.astro';
+import ReleaseList from '../components/ReleaseList.astro';
+import { projects } from '../data/projects';
+import { getReleases } from '../data/releases';
+
+const project = projects['ne-chunk-uploader'];
+const releases = await getReleases('ne-chunk-uploader');
+---
+
+<Base
+  title="NE-Chunk-Uploader"
+  description="NE-Chunk-Uploader: a headless chunked file uploader for JavaScript. No UI, just events, so it works with React, Angular, Vue or Node.js. MIT licensed."
+  current="ne-chunk-uploader"
+  sections={[
+    { label: "What's different", id: 'ne-chunk-uploader' },
+    { label: 'Documentation', id: 'docs' },
+    { label: 'News', id: 'news' },
+  ]}
+>
+  <ProjectHeader project={project} />
+
+  <section id="ne-chunk-uploader" aria-labelledby="different-title">
+    <h2 id="different-title">What's different?</h2>
+    <p>
+      This library doesn't provide a UI. Just a handful of events to allow you to update your own UI. Depending on
+      what kind of network driver you are using, this can even be used in Node.js (not just web browsers).
+    </p>
+    <p>
+      The lack of coupled UI makes it suitable for use with any framework (React, Angular, Vue, etc.). It's also
+      possible to use in Node.js server-side scripts.
+    </p>
+    <p>
+      Although it only has a driver for the browser's Fetch API, other drivers can be implemented (XMLHttpRequest,
+      WebSockets, etc.). This removes protocol dependency.
+    </p>
+
+    <h3 class="subhead">Background</h3>
+    <p>
+      NE-Chunk-Uploader is a personal take on a headless JavaScript-based chunked file uploader. The most popular
+      solutions on npm include UI code, which makes them very large and often hinders styling.
+    </p>
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title">Documentation</h2>
+    <ul class="doc-links">
+      <li>
+        <strong>Documentation</strong>
+        <a href="https://github.com/beerwin/ne-chunk-uploader/blob/master/README.md">github.com/beerwin/ne-chunk-uploader README</a>
+      </li>
+      <li>
+        <strong>GitHub repository</strong>
+        <a href="https://github.com/beerwin/ne-chunk-uploader">github.com/beerwin/ne-chunk-uploader</a>
+      </li>
+      <li>
+        <strong>npm package</strong>
+        <a href="https://www.npmjs.com/package/ne-chunk-uploader">npmjs.com/package/ne-chunk-uploader</a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="news" aria-labelledby="news-title">
+    <h2 id="news-title">News</h2>
+    <ReleaseList releases={releases} />
+  </section>
+</Base>

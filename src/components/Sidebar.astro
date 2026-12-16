@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { projects } from '../data/projects';
+
+export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'none';
+
+export interface NavSection {
+  label: string;
+  /** In-page anchor, without "#". */
+  id: string;
+}
+
+interface Props {
+  current: PageId;
+  sections: NavSection[];
+}
+
+const { current, sections } = Astro.props;
+
+const pages: { id: PageId; label: string; href: string }[] = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'njdesktop', label: projects.njdesktop.name, href: projects.njdesktop.path },
+  { id: 'ne-chunk-uploader', label: projects['ne-chunk-uploader'].name, href: projects['ne-chunk-uploader'].path },
+];
+---
+
+<header class="sidebar" id="sidebar">
+  <a class="brand" href="/">
+    <Image src={logo} alt="" width={44} densities={[1, 2]} loading="eager" />
+    <span>nagyervin.eu</span>
+  </a>
+
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </svg>
+    Menu
+  </button>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main">
+    <ul>
+      {
+        pages.map((page) => (
+          <li>
+            <a href={page.href} aria-current={page.id === current ? 'page' : undefined}>
+              {page.label}
+            </a>
+            {page.id === current && sections.length > 0 && (
+              <ul class="sections" aria-label={`On this page`}>
+                {sections.map((s) => (
+                  <li>
+                    <a href={`#${s.id}`}>{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+      {
+        current !== 'home' && (
+          <li>
+            <a href="/#about">About</a>
+          </li>
+        )
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar-tools">
+    <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+      <span class="theme-label">Dark</span>
+    </button>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const sidebar = document.getElementById('sidebar');
+    const menuButton = sidebar.querySelector('.menu-button');
+    const themeButton = sidebar.querySelector('.theme-toggle');
+    const themeLabel = themeButton.querySelector('.theme-label');
+
+    // Mobile menu
+    menuButton.hidden = false;
+    const setOpen = (open) => {
+      sidebar.classList.toggle('open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+    };
+    menuButton.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+    sidebar.querySelectorAll('.site-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+        setOpen(false);
+        menuButton.focus();
+      }
+    });
+
+    // Theme toggle
+    const syncThemeButton = () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      themeLabel.textContent = next === 'dark' ? 'Dark' : 'Light';
+      themeButton.setAttribute('aria-label', `Switch to ${next} theme`);
+    };
+    syncThemeButton();
+    themeButton.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('theme', root.dataset.theme);
+      } catch {}
+      syncThemeButton();
+    });
+  })();
+</script>

@@ -1,0 +1,33 @@
+---
+import type { Project } from '../data/projects';
+import { formatDate, getLatestRelease, isoDate } from '../data/releases';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const latest = await getLatestRelease(project.id);
+---
+
+<article class="card">
+  <h3><a href={project.path}>{project.name}</a></h3>
+  <p>{project.tagline}</p>
+  <p class="badges">
+    <span class="badge">v{latest.data.version}</span>
+    <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time>
+  </p>
+  <ul class="links">
+    {
+      project.links
+        .filter((l) => l.label !== 'Documentation')
+        .map((link) => (
+          <li>
+            <a class="button" href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))
+    }
+  </ul>
+</article>
