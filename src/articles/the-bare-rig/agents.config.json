@@ -1,0 +1,14 @@
+{
+  "nanocoder": {
+    "providers": [{
+      "name": "llama-cpp",
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "models": ["qwen3-4b", "llama3.1-8b", "qwen3-30b-a3b"],
+      "contextWindows": {
+        "qwen3-4b": 24576,
+        "llama3.1-8b": 10240,
+        "qwen3-30b-a3b": 40960
+      }
+    }]
+  }
+}

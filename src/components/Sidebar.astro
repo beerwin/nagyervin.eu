@@ -4,7 +4,7 @@ import logo from '../assets/logo.png';
 import { projects } from '../data/projects';
 import AicmsCard from './AicmsCard.astro';
 
-export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'none';
+export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'articles' | 'none';
 
 export interface NavSection {
   label: string;
@@ -23,7 +23,12 @@ const pages: { id: PageId; label: string; href: string }[] = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'njdesktop', label: projects.njdesktop.name, href: projects.njdesktop.path },
   { id: 'ne-chunk-uploader', label: projects['ne-chunk-uploader'].name, href: projects['ne-chunk-uploader'].path },
+  { id: 'articles', label: 'Articles', href: '/articles.html' },
 ];
+// The current page is marked "page"; on an article, the Articles entry is marked as the current section of the site.
+const here = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/^\/index$/, '/');
+const currentMark = (page: { id: PageId; href: string }) =>
+  page.id !== current ? undefined : here === page.href || here === page.href.replace(/\.html$/, '') ? 'page' : 'true';
 ---
 
 <header class="sidebar" id="sidebar">
@@ -44,7 +49,7 @@ const pages: { id: PageId; label: string; href: string }[] = [
       {
         pages.map((page) => (
           <li>
-            <a href={page.href} aria-current={page.id === current ? 'page' : undefined}>
+            <a href={page.href} aria-current={currentMark(page)}>
               {page.label}
             </a>
             {page.id === current && sections.length > 0 && (

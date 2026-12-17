@@ -45,11 +45,12 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = ['/', '/njdesktop.html', '/ne-chunk-uploader.html', '/404.html'];
+const pages = ['/', '/njdesktop.html', '/ne-chunk-uploader.html', '/articles.html', '/the-bare-rig.html', '/local-model-harness.html', '/404.html'];
 // Links that existed on the old site and must keep resolving.
 const legacyLinks = [
   '/#news',
   '/#about',
+  '/the-bare-rig.html',
   '/njdesktop.html#news',
   '/njdesktop.html#njDesktop',
   '/njdesktop.html#docs',
@@ -153,7 +154,7 @@ if (takeScreens) {
     for (const theme of ['light', 'dark']) {
       const c = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, deviceScaleFactor: 1 });
       const p = await c.newPage();
-      for (const path of pages.slice(0, 3)) {
+      for (const path of pages.filter((p) => p !== '/404.html')) {
         await p.goto(base + path);
         await p.evaluate(() => document.fonts.ready);
         // Scroll through so every scroll reveal fires, then let the entrance animations finish.

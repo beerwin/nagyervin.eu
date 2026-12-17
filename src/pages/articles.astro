@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticles } from '../data/articles';
+
+const articles = getArticles();
+---
+
+<Base
+  title="Articles"
+  description="Articles by Nagy Ervin: build logs from running local language models on a 2015 workstation."
+  current="articles"
+>
+  <header slot="hero" class="hero page-hero">
+    <div class="hero-text">
+      <p class="badges rise" style="--i:0"><span class="badge">{articles.length} articles</span></p>
+      <h1 class="rise" style="--i:1">Articles</h1>
+      <p class="hero-lead rise" style="--i:2">Build logs from my own projects, with the numbers I measured on the way.</p>
+    </div>
+  </header>
+
+  <section aria-label="All articles">
+    <div class="showcase article-list">
+      {articles.map((a, i) => <ArticleCard article={a} delay={i * 120} level={2} />)}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,244 @@
+---
+// The Bare Rig, moved from the hand-written page of 15 September 2026; text unchanged.
+import CodeWindow from '../components/CodeWindow.astro';
+import listDevices from './the-bare-rig/list-devices.txt?raw';
+import agentsConfig from './the-bare-rig/agents.config.json?raw';
+import folderTree from './the-bare-rig/folder-tree.txt?raw';
+import startQwen34b from './the-bare-rig/start-qwen3-4b.bat?raw';
+import startLlama318b from './the-bare-rig/start-llama3.1-8b.bat?raw';
+import startQwen330bA3b from './the-bare-rig/start-qwen3-30b-a3b.bat?raw';
+import startNanocoder from './the-bare-rig/start-nanocoder.bat?raw';
+---
+
+<div class="intro">
+  <p>Since I first heard about some large language models can be run on local machines, I always wanted to try them. Since I had an old refurbished graphical workstation as my PC (which was doing great for all my workflows, like creative, photo and lightwight video editing, some coding), I thought it would be enough to run a model.</p>
+  <p>Easier said than done, however. I have repeatedly tried Ollama and LM Studio to set up my models, which were running somewhat okay when prompted through the tools themselves. The tok/sec was not great, not good, but usable <i>enough</i>. I didn't want another chatbot, however. (Free versions of the big ones had enough allowance for that). I wanted agent(s).</p>
+  <p>Quickly jumped and set up with Claude Code and then OpenClaw, then I quickly ran into a wall. When I sent the first message in either of them (<code>hello</code>), it took ages to process the prompt (sometimes <strong>hours!</strong>). And the reason: my GPU lacked tensor cores which would accelerate token processing.</p>
+  <p>I saw models running on stuff (ESP32-S3, Raspberry Pi Zero) that didn't have anything close to a GPU, let alone tensor cores, so it must be possible somehow. I swallowed my pride and asked Claude to analyze my rig and come up with options to get around the slow prompt processing. It popped up amongst others with a sentence that the big popular harnesses have a lot of system prompt which can go up to tens of thousands of tokens.</p>
+  <p>So the first thing was to lose them, but not wanting to lose other benefits of a harness, I chose a smaller one, created directly for local use, called <strong>Nanocoder</strong>.</p>
+  <p>The second thing was, to lose Ollama and LM Studio. They seem to be adding some overhead and not exposing all the options from <code>llama.cpp</code>. So I opted to run it directly, setting the relevant parameters.</p>
+  <p>The third thing was tuning the context size. The initial context sizes were abysmally low (8K - 16K). I wanted more. I had to optimize the context size to be as large as possible, but still keep some GPU capacity for display. This GPU is the only one in the machine, there is no iGPU on these Xeon CPUs. The optimization was great. The MoE model was able to use its maximum trained context window size (~40K), and the small dense models also had their context sizes increased, albeit not to that extent.</p>
+  <p>The test: I gave it one of my home projects: a small 3D editing software, created with Claude. The prompt: Analyze the project in the directory and give me a summary. Prompt processing went below 1 minute, response returned in ~ 4 minutes. Second prompt: Create a system prompt for itself using the Claude files (CLAUDE.md and .claude directory). Response in 6 minutes, and a well created file.</p>
+  <p>Overall, while this isn't a great achievement, and despite the relatively low performance, I am satisfied with it: it can work on an existing project (I just need to keep scope relatively low and well delimited), it can come up with solutions to problems faster than I could research them, it can use tools, and doesn't break the bank while doing so.</p>
+</div>
+
+<section>
+  <h2 id="hardware" class="reveal"><span class="section-num">01</span> The hardware</h2>
+  <p class="lede">Everything downstream — which CUDA toolkit, which quantization, how much context — follows from what this specific machine can actually do. Specs were pulled live from the Windows host, not assumed.</p>
+
+  <div class="stat-grid reveal">
+    <div class="stat-tile">
+      <span class="stat-label">CPU</span>
+      <span class="stat-value">24C / 48T</span>
+      <span class="stat-sub">2x Xeon E5-2670 v3</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">RAM</span>
+      <span class="stat-value">128 GB</span>
+      <span class="stat-sub">headroom for big MoE weights</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-label">GPU</span>
+      <span class="stat-value">Quadro M4000</span>
+      <span class="stat-sub">8 GB VRAM · Maxwell · cc 5.2</span>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="mark">Note</span>
+    <p>The M4000 is a 2015-era Maxwell card — no tensor cores, no flash-attention, and dropped entirely by CUDA 13. That single fact decided the CUDA toolkit version below, and pushed the strategy toward the CPU/RAM side of the machine rather than the GPU for anything large.</p>
+  </div>
+</section>
+
+<section>
+  <h2 id="installing-llama-cpp" class="reveal"><span class="section-num">02</span> Installing llama.cpp</h2>
+  <p class="lede">llama.cpp still ships a Windows binary built against <strong>CUDA 12.4</strong> alongside its newer CUDA 13 builds — and 12.4 is the last toolkit line that still compiles Maxwell (compute capability 5.2) kernels. That settled which of the release's 33 assets to pull.</p>
+
+  <ul class="plain">
+    <li><code>llama-b10976-bin-win-cuda-12.4-x64.zip</code> — server, CLI tools, GPU backend</li>
+    <li><code>cudart-llama-bin-win-cuda-12.4-x64.zip</code> — CUDA runtime DLLs, so no separate toolkit install is needed</li>
+    <li><code>llama-b10976-ui.tar.gz</code> — the built-in web chat UI, served by <code>llama-server</code> itself</li>
+  </ul>
+
+  <p>Extracted into <code>E:\llm\bare\bin</code> and confirmed with <code>llama-server.exe --list-devices</code>:</p>
+  <CodeWindow code={listDevices} lang="text" title={"llama-server.exe --list-devices"} />
+
+  <p class="check-line">GPU detected and reachable over CUDA 12.4</p>
+</section>
+
+<section>
+  <h2 id="three-models" class="reveal"><span class="section-num">03</span> Three models, three jobs</h2>
+  <p class="lede">Rather than one general model, the rig runs three purpose-picked ones — swapped by launcher script, never loaded together. All GGUF, all Q4_K_M, verified against Hugging Face's file listing before download to avoid chasing a blog's hallucinated model name.</p>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Size</th><th>Role</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Qwen3-4B-Instruct-2507</td>
+          <td class="num">2.5 GB</td>
+          <td>fast, fully GPU-resident, quick answers</td>
+          <td class="mono">unsloth/…-GGUF</td>
+        </tr>
+        <tr>
+          <td>Meta-Llama-3.1-8B-Instruct</td>
+          <td class="num">4.9 GB</td>
+          <td>general-purpose all-rounder</td>
+          <td class="mono">bartowski/…-GGUF</td>
+        </tr>
+        <tr>
+          <td>Qwen3-30B-A3B <span class="quiet">(MoE)</span></td>
+          <td class="num">18.6 GB</td>
+          <td>best quality, ~3B active params/token</td>
+          <td class="mono">unsloth/…-GGUF</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The 30B model is a mixture-of-experts: only ~3B parameters fire per token, but all 30B live somewhere in memory. With <code>-cmoe</code>, the huge expert tensors stay in system RAM while attention and shared layers run on the GPU — the standard way to run a MoE model this size on a small card backed by a lot of RAM.</p>
+</section>
+
+<section>
+  <h2 id="tuning-context" class="reveal"><span class="section-num">04</span> Tuning context against 8&nbsp;GB of VRAM</h2>
+  <p class="lede">The brief: push each model's context window up until it sits just under 80% of the 8,192&nbsp;MiB card. The first assumption — that VRAM cost scales linearly with context length — turned out to be wrong. Past a certain point the compute buffer plateaus, so the real curve was found by empirical binary search, not a formula.</p>
+
+  <div class="vram-chart reveal">
+    <div class="vram-row">
+      <div class="vram-name">Qwen3-4B<small>24,576 tokens</small></div>
+      <div class="vram-track">
+        <div class="vram-fill" style="width:79.6%"></div>
+        <div class="vram-target"></div>
+      </div>
+      <div class="vram-value">6,518 MiB<br>79.6%</div>
+    </div>
+    <div class="vram-row">
+      <div class="vram-name">Llama-3.1-8B<small>10,240 tokens</small></div>
+      <div class="vram-track">
+        <div class="vram-fill" style="width:78.7%"></div>
+        <div class="vram-target"></div>
+      </div>
+      <div class="vram-value">6,449 MiB<br>78.7%</div>
+    </div>
+    <div class="vram-row">
+      <div class="vram-name">Qwen3-30B-A3B<small>40,960 tokens (native max)</small></div>
+      <div class="vram-track">
+        <div class="vram-fill" style="width:66.9%"></div>
+        <div class="vram-target"></div>
+      </div>
+      <div class="vram-value">5,481 MiB<br>66.9%</div>
+    </div>
+    <div class="vram-legend"><span class="swatch"></span> 80% target ceiling</div>
+  </div>
+
+  <p>The 30B model never reaches the ceiling — it's capped by its own 40,960-token training context first, not by VRAM. Stretching past that would need YaRN rope-scaling extrapolation, which trades away quality, so the launcher stops at the model's real native limit instead of an artificial one.</p>
+
+  <p>One lever mattered more than the raw <code>-c</code> value: <code>llama-server</code> defaults to 4 parallel request slots, each reserving a <em>full</em> KV cache — a 4× tax nobody asked for on a single-user box. Every launcher below sets <code>-np 1</code>, which alone freed most of the headroom used above.</p>
+</section>
+
+<section>
+  <h2 id="prompt-processing" class="reveal"><span class="section-num">05</span> Prompt processing without tensor cores</h2>
+  <p class="lede">Tensor cores arrived with Volta (compute capability 7.0) — Maxwell (5.2) predates them entirely, and llama.cpp's Flash Attention kernel also requires 7.0+. The M4000 is locked out of both of the accelerants modern GPUs get for free on prompt processing (the large, batched matrix multiplies over the whole prompt at once, as opposed to token-by-token generation). Nothing was bolted on to work around that — the fix was making sure the setup didn't waste what the card <em>does</em> have.</p>
+
+  <div class="callout">
+    <span class="mark">01</span>
+    <p><strong>Full GPU residency, not partial.</strong> <code>-ngl 99</code> means every layer's weights sit in VRAM, so the entire prompt batch runs through cuBLAS on the GPU's CUDA cores with no per-layer fallback to the CPU mid-forward-pass. Plain cuBLAS GEMM has no tensor cores to lean on, but it's still a different order of magnitude from CPU for the dense, parallel matmuls prompt processing is made of — generation, by contrast, is memory-bandwidth bound, which is where a Maxwell card's advantage over 48 CPU threads gets much thinner.</p>
+  </div>
+
+  <div class="callout">
+    <span class="mark">02</span>
+    <p><strong>Flash-attention left on <code>auto</code>, deliberately not forced.</strong> Every launcher uses llama-server's default (<code>-fa auto</code>) rather than <code>-fa on</code>. FA on this build needs compute capability 7.0+; forcing it on a Maxwell card is a known way to hit a crash rather than a slowdown. Leaving it on <code>auto</code> lets llama.cpp detect that and fall back to the standard attention path on its own — the correct outcome here was doing nothing, not tuning something.</p>
+  </div>
+
+  <div class="callout">
+    <span class="mark">03</span>
+    <p><strong>Hybrid offload puts the GPU where it still wins.</strong> For Qwen3-30B-A3B, <code>-cmoe</code> keeps the expert feed-forward weights on CPU — they were never going to fit through 8&nbsp;GB of VRAM regardless of architecture. What stays on GPU is the attention and shared layers: the part of the network touched on every single token of the prompt, and the part where GEMM throughput matters most. The CPU side isn't idle either — 24 cores / 48 threads running AVX2 is doing real, non-trivial work on the routed experts in parallel with the GPU.</p>
+  </div>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Model</th><th class="num">Prompt tokens</th><th class="num">Prompt eval</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3-4B</td><td class="num">15</td><td class="num">10.7 tok/s</td></tr>
+        <tr><td>Llama-3.1-8B</td><td class="num">42</td><td class="num">28.3 tok/s</td></tr>
+        <tr><td>Qwen3-30B-A3B</td><td class="num">15</td><td class="num">27.9 tok/s</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Pulled straight from the <code>timings</code> block of the smoke-test requests already run against each model — not a formal benchmark, and on prompts this short the numbers lean on one-time CUDA warmup more than steady-state throughput (the Qwen3-4B row was also the very first request the GPU had ever served that session). Treat this table as "it works, and the architecture-level choices above are what's carrying it" rather than a verified ceiling — <code>llama-server.exe</code> ships a <code>llama-bench</code> binary alongside it, and running <code>llama-bench -m &lt;model&gt; -p 512 -n 128</code> would give a real prefill number if long documents end up being the common case.</p>
+</section>
+
+<section>
+  <h2 id="nanocoder" class="reveal"><span class="section-num">06</span> Nanocoder as the agent harness</h2>
+  <p class="lede">These models have context budgets measured in tens of thousands of tokens, not the hundreds of thousands cloud agents assume — so the harness had to be chosen for token frugality, not features. Aider, Nanocoder, Pi, OpenCode, Cline, Continue, and OpenHands were all weighed; the IDE-integrated agents were ruled out first for burning large system prompts and full-file dumps that would blow the budget on the 8B model alone.</p>
+  <p><strong>Nanocoder</strong> won for being local-first by design (llama.cpp is a first-class provider, not an afterthought), terminal-native, and — the point of this whole exercise — it persists its own work: file edits land on disk immediately, not just in a chat transcript.</p>
+
+  <ol class="step-list">
+    <li>Installed globally — <code>npm install -g @nanocollective/nanocoder</code> (Node v24.14.1 was already on the machine)</li>
+    <li>Added a <code>llama-cpp</code> provider to the global config, one entry per model alias</li>
+    <li>Gave each alias its real, measured context window, so Nanocoder never over- or under-estimates its budget</li>
+  </ol>
+
+  <CodeWindow code={agentsConfig} lang="json" title={"%APPDATA%\\nanocoder\\agents.config.json"} />
+
+  <p>Verified headless, end to end: pointed Nanocoder at the running Qwen3-4B server and asked it to write a file. It called its <code>write_file</code> tool and the file was confirmed on disk afterward — not just described in a reply.</p>
+  <p class="check-line">Tool call → real file, verified on disk</p>
+</section>
+
+<section>
+  <h2 id="using-it" class="reveal"><span class="section-num">07</span> Using it</h2>
+
+  <p class="lede">Four launcher scripts sit at the top of <code>E:\llm\bare</code>. Three start a model on its own; the fourth wraps that with Nanocoder.</p>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Script</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">start-qwen3-4b.bat</td><td>Server + web chat UI at <code>127.0.0.1:8080</code></td></tr>
+        <tr><td class="mono">start-llama3.1-8b.bat</td><td>Same, for the 8B all-rounder</td></tr>
+        <tr><td class="mono">start-qwen3-30b-a3b.bat</td><td>Same, hybrid CPU/GPU offload</td></tr>
+        <tr><td class="mono">start-nanocoder.bat</td><td>Pick a model (1/2/3) → starts its server → waits for <code>/health</code> → opens Nanocoder connected to it</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Only one model runs at a time — they share port 8080. Stop a server with <kbd>Ctrl+C</kbd> in its console window, or just close the window.</p>
+
+  <CodeWindow code={folderTree} lang="text" title={"E:\\llm\\bare\\"} />
+</section>
+
+<section>
+  <h2 id="flag-reference" class="reveal"><span class="section-num">08</span> Flag reference</h2>
+  <p class="lede">The launcher scripts lean on a handful of llama.cpp and Nanocoder flags worth knowing by name.</p>
+
+  <dl class="glossary">
+    <dt>-ngl 99</dt>
+    <dd>Offload as many layers as possible to the GPU (99 is shorthand for "all of them").</dd>
+    <dt>-cmoe</dt>
+    <dd>Keep mixture-of-experts weights in system RAM instead of VRAM — the hybrid-offload trick for the 30B model.</dd>
+    <dt>-np 1</dt>
+    <dd>One request slot instead of the default four. Trades away concurrent requests for a much larger single context.</dd>
+    <dt>-c &lt;n&gt;</dt>
+    <dd>Context window size in tokens, tuned per model in <a href="#tuning-context">§04</a>.</dd>
+    <dt>-a &lt;name&gt;</dt>
+    <dd>The model alias reported over the API — what ties a running server to a Nanocoder provider entry.</dd>
+    <dt>--provider / --model</dt>
+    <dd>Nanocoder flags selecting which configured backend and alias to talk to.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2 id="the-scripts" class="reveal"><span class="section-num">09</span> The scripts, in full</h2>
+  <p class="lede">All four launchers live flat in <code>E:\llm\bare</code>, each under 25 lines.</p>
+
+  <CodeWindow code={startQwen34b} lang="bat" title={"start-qwen3-4b.bat"} />
+
+  <CodeWindow code={startLlama318b} lang="bat" title={"start-llama3.1-8b.bat"} />
+
+  <CodeWindow code={startQwen330bA3b} lang="bat" title={"start-qwen3-30b-a3b.bat"} />
+
+  <CodeWindow code={startNanocoder} lang="bat" title={"start-nanocoder.bat"} />
+</section>

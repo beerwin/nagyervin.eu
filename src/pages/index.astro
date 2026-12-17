@@ -6,6 +6,8 @@ import Globe from '../components/Globe.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ReleaseList from '../components/ReleaseList.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getArticles } from '../data/articles';
 import { projects } from '../data/projects';
 import { getLatestRelease, getReleases } from '../data/releases';
 import njShot from '../assets/njdesktop/clean-dark.png';
@@ -13,6 +15,7 @@ import njShot from '../assets/njdesktop/clean-dark.png';
 const latest = await Promise.all([getLatestRelease('ne-chunk-uploader'), getLatestRelease('njdesktop')]);
 latest.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const all = await getReleases();
+const recentArticles = getArticles().slice(0, 2);
 const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').map((r) => r.data.date.getUTCFullYear()));
 ---
 
@@ -22,6 +25,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
   sections={[
     { label: 'Projects', id: 'projects' },
     { label: 'News', id: 'news' },
+    { label: 'Articles', id: 'articles' },
     { label: 'About', id: 'about' },
   ]}
 >
@@ -76,6 +80,16 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
     <ReleaseList releases={latest} />
     <p class="more-link reveal">
       More news on <a href="/njdesktop.html#news">NjDesktop 2</a> and <a href="/ne-chunk-uploader.html#news">NE-Chunk-Uploader</a>
+    </p>
+  </section>
+
+  <section id="articles" aria-labelledby="articles-title">
+    <h2 id="articles-title" class="reveal">Articles</h2>
+    <div class="showcase">
+      {recentArticles.map((a, i) => <ArticleCard article={a} delay={i * 120} />)}
+    </div>
+    <p class="more-link reveal">
+      <a href="/articles.html">All articles</a>
     </p>
   </section>
 

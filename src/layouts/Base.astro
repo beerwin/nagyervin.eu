@@ -9,9 +9,11 @@ interface Props {
   description: string;
   current: PageId;
   sections?: NavSection[];
+  /** Publication date, for articles. */
+  published?: Date;
 }
 
-const { title, description, current, sections = [] } = Astro.props;
+const { title, description, current, sections = [], published } = Astro.props;
 const fullTitle = title ? `${title} – Nagy Ervin` : 'Nagy Ervin – nagyervin.eu';
 const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site);
 const isNotFound = current === 'none';
@@ -31,7 +33,8 @@ const ogImage = new URL('/og.png', Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#3e3e3e" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)} />}
     <meta property="og:site_name" content="nagyervin.eu" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

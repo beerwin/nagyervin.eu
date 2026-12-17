@@ -33,13 +33,25 @@ security: true              # optional: shows the Security tag
 The home page and the version badges pick the newest release up automatically. Versions like `2.4` can set
 `npmVersion: 2.4.0` so the npm link points at the right version.
 
+## Add an article
+
+1. Write the body as `src/articles/<slug>.astro`: plain HTML, one `<section>` per part, each starting with
+   `<h2 id="…" class="reveal">`. Code samples can go in `src/articles/<slug>/` and be shown with
+   `<CodeWindow code={…} lang="bat" title="file name" />` after a `?raw` import.
+2. Add an entry to `src/data/articles.ts`: title, date, description, the facts shown as chips, the big number on its
+   card, and the `h2` anchors for the sidebar.
+
+The page is built as `/<slug>.html`. The Articles page lists every article, newest first, and the home page shows
+the two newest.
+
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `src/layouts/Base.astro` | page shell: head, meta, sidebar, footer, theme script |
 | `src/components/` | sidebar, project header and card, release list |
-| `src/pages/` | `index`, `njdesktop`, `ne-chunk-uploader`, `404` |
+| `src/pages/` | `index`, `njdesktop`, `ne-chunk-uploader`, `articles`, `[article]` (one page per article), `404` |
+| `src/articles/` | article bodies; their list and details are in `src/data/articles.ts` |
 | `src/data/projects.ts` | project names, taglines and links |
 | `src/styles/global.css` | all styles; colours are the custom properties at the top |
 | `scripts/` | `check.mjs`, `deploy.mjs`, `make-images.mjs` (favicons and social card) |
