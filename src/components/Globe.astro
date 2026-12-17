@@ -67,8 +67,9 @@ const cageTilt = 'rotate(27 200 200)';
     </g>
 
     <!-- The far side of the cage, behind the ball. -->
-    <g class="globe-cage globe-cage-back" transform={cageTilt} fill="none" stroke="#bcd6f5" stroke-width="2.5" stroke-linecap="round">
-      {latitudes.map((l) => <path d={l.back}></path>)}
+    <!-- Meridians look exactly like the near side where they swap layers (at the rim) and dim gradually behind. -->
+    <g class="globe-cage globe-cage-back" transform={cageTilt} fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
+      <g class="globe-parallels-back">{latitudes.map((l) => <path d={l.back}></path>)}</g>
       {
         Array.from({ length: halfMeridians }, (_, i) => (
           <path class="globe-meridian is-back" d={halfMeridian} vector-effect="non-scaling-stroke" style={meridianStyle(i)}></path>

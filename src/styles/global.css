@@ -807,7 +807,7 @@ blockquote {
 }
 
 /* The far side shows only around the ball, and a little dimmer. */
-.globe-cage-back {
+.globe-parallels-back {
   opacity: 0.55;
 }
 
@@ -821,11 +821,20 @@ blockquote {
   }
 }
 
+/* Behind the ball a meridian dims gradually, back to full at the rim, where it swaps with its near-side copy. */
 @keyframes meridian-back {
   0% {
     opacity: 0;
+    animation-timing-function: step-end;
   }
-  50%,
+  50% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  75% {
+    opacity: 0.5;
+    animation-timing-function: ease-in-out;
+  }
   100% {
     opacity: 1;
   }
