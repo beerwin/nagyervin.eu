@@ -8,13 +8,24 @@ interface Props {
 }
 const { class: className } = Astro.props;
 
-const R = 150; // cage radius
-const meridians = 6;
+const R = 150; // cage radius; the ball inside is smaller (134), so the cage visibly surrounds it
+const halfMeridians = 12; // 6 full meridians, each drawn as two halves 180° apart
 const period = 14; // seconds for a full turn
+// Parallels, seen slightly from above: the upper arc is the far side (behind the ball), the lower arc the near side.
 const latitudes = [-0.72, -0.38, 0, 0.38, 0.72].map((f) => {
   const rx = R * Math.sqrt(1 - f * f);
-  return { cy: 200 + f * R, rx, ry: rx * 0.2 };
+  const cy = 200 + f * R;
+  const ry = rx * 0.2;
+  return {
+    back: `M ${200 - rx} ${cy} A ${rx} ${ry} 0 0 1 ${200 + rx} ${cy}`,
+    front: `M ${200 + rx} ${cy} A ${rx} ${ry} 0 0 1 ${200 - rx} ${cy}`,
+  };
 });
+// A half meridian, pole to pole on the right. Turning it is a scaleX between 1 and -1; it is on the near side
+// during the first half of each cycle and on the far side during the second, so each one is drawn twice (once
+// behind the ball, once in front) and the CSS shows the right copy. They swap at the rim, outside the ball.
+const halfMeridian = `M 200 ${200 - R} A ${R} ${R} 0 0 1 200 ${200 + R}`;
+const meridianStyle = (i: number) => `animation-delay: -${(i / halfMeridians) * period}s; animation-duration: ${period}s`;
 // Orbit: a tilted ellipse. The satellite runs along the front half (over the sphere) first, then behind it.
 const orbit = { rx: 186, ry: 44 };
 const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 + orbit.rx} 200`;
@@ -52,22 +63,25 @@ const tilt = 'rotate(-16 200 200)';
       </circle>
     </g>
 
+    <!-- The far side of the cage, behind the ball. -->
+    <g class="globe-cage globe-cage-back" fill="none" stroke="#bcd6f5" stroke-width="2.5" stroke-linecap="round">
+      {latitudes.map((l) => <path d={l.back}></path>)}
+      {
+        Array.from({ length: halfMeridians }, (_, i) => (
+          <path class="globe-meridian is-back" d={halfMeridian} vector-effect="non-scaling-stroke" style={meridianStyle(i)}></path>
+        ))
+      }
+    </g>
+
     <circle cx="200" cy="200" r="134" fill="url(#globe-sphere)"></circle>
     <ellipse cx="160" cy="140" rx="58" ry="34" fill="#ffffff" opacity="0.18" transform="rotate(-30 160 140)"></ellipse>
 
+    <!-- The near side of the cage, in front of the ball. -->
     <g class="globe-cage" fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
-      {latitudes.map((l) => <ellipse cx="200" cy={l.cy} rx={l.rx} ry={l.ry} vector-effect="non-scaling-stroke"></ellipse>)}
+      {latitudes.map((l) => <path d={l.front}></path>)}
       {
-        Array.from({ length: meridians }, (_, i) => (
-          <ellipse
-            class="globe-meridian"
-            cx="200"
-            cy="200"
-            rx={R}
-            ry={R}
-            vector-effect="non-scaling-stroke"
-            style={`animation-delay: -${((i / meridians) * period) / 2}s; animation-duration: ${period}s`}
-          ></ellipse>
+        Array.from({ length: halfMeridians }, (_, i) => (
+          <path class="globe-meridian is-front" d={halfMeridian} vector-effect="non-scaling-stroke" style={meridianStyle(i)}></path>
         ))
       }
       <circle cx="200" cy="200" r={R} stroke-width="4"></circle>

@@ -797,9 +797,38 @@ blockquote {
 .globe-meridian {
   transform-box: view-box;
   transform-origin: 200px 200px;
-  animation-name: meridian;
-  animation-timing-function: ease-in-out;
+  animation-name: meridian, meridian-front;
+  animation-timing-function: ease-in-out, step-end;
   animation-iteration-count: infinite;
+}
+
+.globe-meridian.is-back {
+  animation-name: meridian, meridian-back;
+}
+
+/* The far side shows only around the ball, and a little dimmer. */
+.globe-cage-back {
+  opacity: 0.55;
+}
+
+@keyframes meridian-front {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes meridian-back {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes meridian {
