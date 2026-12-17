@@ -76,7 +76,19 @@ for (const path of pages) {
     if (href.startsWith('#')) hrefs.add(path + href);
     else if (href.startsWith('/')) hrefs.add(href);
   }
-  for (const src of await page.$$eval('img', (imgs) => imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src))) {
+  // Lazy images further down haven't loaded yet: load every one, then look for those that failed.
+  const failed = await page.$$eval('img', (imgs) =>
+    Promise.all(
+      imgs.map((i) => {
+        i.loading = 'eager';
+        return i.decode().then(
+          () => (i.naturalWidth === 0 ? i.currentSrc || i.src : null),
+          () => i.currentSrc || i.src,
+        );
+      }),
+    ).then((r) => r.filter(Boolean)),
+  );
+  for (const src of failed) {
     problems.push(`${path}: broken image ${src}`);
   }
 }
