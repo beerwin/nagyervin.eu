@@ -109,7 +109,7 @@ const cageTilt = 'rotate(27 200 200)';
   // repaint a huge area every frame.
   const R = 150;
   const K = 0.5523;
-  const PERIOD = 28000; // ms for a full turn
+  const PERIOD = 60000; // ms for a full turn
   const f = (n: number) => n.toFixed(1);
   const path = (k: number) =>
     `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
