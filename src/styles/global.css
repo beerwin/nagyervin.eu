@@ -796,7 +796,14 @@ blockquote {
   width: min(100%, 28rem);
 }
 
-/* Its own clipped layer (the glow and orbit fit inside), so redrawing the turning cage repaints only the globe. */
+.globe-float {
+  position: relative;
+  will-change: transform;
+  animation: float 7s ease-in-out infinite;
+}
+
+/* Each layer of the globe is its own clipped GPU layer (the glow and orbit fit inside), so redrawing the
+   turning cage or moving the satellite repaints only that layer. */
 .globe svg {
   display: block;
   width: 100%;
@@ -804,7 +811,11 @@ blockquote {
   overflow: hidden;
   contain: paint;
   will-change: transform;
-  animation: float 7s ease-in-out infinite;
+}
+
+.globe svg + svg {
+  position: absolute;
+  inset: 0;
 }
 
 /* The far side shows only around the ball, and a little dimmer. */
@@ -1852,7 +1863,7 @@ h3.subhead {
 
   .mm-grid-paper,
   .hero::after,
-  .globe svg,
+  .globe-float,
   .cf-track,
   .release:first-child::after {
     animation-play-state: paused;
