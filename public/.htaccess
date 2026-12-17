@@ -14,3 +14,10 @@
     AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
   </IfModule>
 </If>
+
+# The old site listed its posts at /blog.html; send that address to the article list for good.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?nagyervin\.eu$ [NC]
+  RewriteRule ^blog\.html$ /articles.html [R=301,L]
+</IfModule>
