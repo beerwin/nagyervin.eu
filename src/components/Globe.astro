@@ -10,7 +10,6 @@ const { class: className } = Astro.props;
 
 const R = 150; // cage radius; the ball inside is smaller (134), so the cage visibly surrounds it
 const halfMeridians = 12; // 6 full meridians, each drawn as two halves 180° apart
-const period = 14; // seconds for a full turn
 // Parallels, seen slightly from above: the upper arc is the far side (behind the ball), the lower arc the near side.
 const latitudes = [-0.72, -0.38, 0, 0.38, 0.72].map((f) => {
   const rx = R * Math.sqrt(1 - f * f);
@@ -110,7 +109,7 @@ const cageTilt = 'rotate(27 200 200)';
   // repaint a huge area every frame.
   const R = 150;
   const K = 0.5523;
-  const PERIOD = 14000; // ms for a full turn
+  const PERIOD = 28000; // ms for a full turn
   const f = (n: number) => n.toFixed(1);
   const path = (k: number) =>
     `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
