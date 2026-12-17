@@ -55,9 +55,17 @@ const cageTilt = 'rotate(27 200 200)';
         <stop offset="0.55" stop-color="#5aa8ff" stop-opacity="0.45"></stop>
         <stop offset="1" stop-color="#5aa8ff" stop-opacity="0"></stop>
       </radialGradient>
+      <!-- The orbit: a flat, see-through ribbon under the same light as the cage (the counter-rotation undoes the
+           orbit's tilt, so the light stays upper right). Used by the near orbit in the top layer too. -->
+      <radialGradient id="globe-orbit" gradientUnits="userSpaceOnUse" cx="292" cy="118" r="265" gradientTransform="rotate(16 200 200)">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="0.45" stop-color="#d6e6f8"></stop>
+        <stop offset="0.8" stop-color="#5c6c84"></stop>
+        <stop offset="1" stop-color="#1a2332"></stop>
+      </radialGradient>
     </defs>
     <circle cx="200" cy="200" r="198" fill="url(#globe-glow)"></circle>
-    <g transform={tilt} fill="none" stroke="#cfe3ff" stroke-opacity="0.35" stroke-width="2">
+    <g transform={tilt} fill="none" stroke="url(#globe-orbit)" stroke-opacity="0.4" stroke-width="2">
       <path d={orbitBack}></path>
     </g>
   </svg>
@@ -139,7 +147,7 @@ const cageTilt = 'rotate(27 200 200)';
   </svg>
 
   <svg viewBox="0 0 400 400" focusable="false">
-    <g transform={tilt} fill="none" stroke="#cfe3ff" stroke-opacity="0.8" stroke-width="2.5">
+    <g transform={tilt} fill="none" stroke="url(#globe-orbit)" stroke-opacity="0.72" stroke-width="2.5">
       <path d={orbitFront}></path>
     </g>
     <g transform={tilt} class="globe-satellite">
