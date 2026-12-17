@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeWindow from '../components/CodeWindow.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import ProjectHero from '../components/ProjectHero.astro';
+import ReleaseList from '../components/ReleaseList.astro';
+import ThemeGallery from '../components/ThemeGallery.astro';
+import { projects } from '../data/projects';
+import { getReleases } from '../data/releases';
+
+const project = projects.njdesktop;
+const releases = await getReleases('njdesktop');
+
+// From docs/getting_started.md and docs/windows.md in the NjDesktop 2 repository.
+const startCode = `
+import NjDesktop from 'njdesktop';
+import 'njdesktop/src/assets/njDesktop.scss';
+
+const desktop = new NjDesktop.NjDesktop(document.querySelector('#desktop'));
+const aWindow = desktop.createWindow('Test window name');
+`;
+
+const features: { icon: IconName; title: string; html: string }[] = [
+  {
+    icon: 'browser',
+    title: 'Modern browsers',
+    html: 'Compatible with all modern versions of major browsers. Internet Explorer and legacy versions of Edge are not officially supported. You may get lucky if it works in them.',
+  },
+  {
+    icon: 'brush',
+    title: 'CSS driven',
+    html: 'All visual behaviors are controlled by CSS rules. Some aspects (window positioning, z-index) are computed with JavaScript, but are applied via styles.',
+  },
+  {
+    icon: 'bolt',
+    title: 'Event system',
+    html: 'Almost all NjDesktop components inherit the <code>HasEvents</code> class. This provides a robust and easily extensible event handling system for NjDesktop.',
+  },
+  {
+    icon: 'palette',
+    title: 'Fully integrated themes',
+    html: 'Themes are an integral part of the system and are completely driven by CSS classes. Just invent a new theme name and apply it to the main unit (the theme name must be a valid CSS class name). Build a new CSS file based on this new class name (take <code>redmond7.scss</code> as an example).',
+  },
+  {
+    icon: 'menu',
+    title: 'Menus and toolbars',
+    html: 'Menu support over the desktop, in the taskbar, inside windows and inside toolbars. Toolbar support in taskbar and windows (windows can have multiple toolbars).',
+  },
+  {
+    icon: 'grid',
+    title: 'Icon lists and list views',
+    html: 'Icon list with multiple icon sizes and views, multiselect, available on desktop and inside windows. List view with sorting and multi-select available inside windows.',
+  },
+  { icon: 'layers', title: 'Tiling and cascade', html: 'Robust tiling support, and cascade.' },
+  {
+    icon: 'code',
+    title: 'Plain JavaScript',
+    html: 'Object-oriented design. Plain JavaScript implementation, with the exception of dragging and resizing (Interact.js).',
+  },
+];
+
+const differences = [
+  'Desktop icons are not draggable',
+  'Simpler API',
+  'Generic icon list, that can be appended to windows and desktop',
+  'Generic menus (available for desktop, toolbars, taskbar and windows), but they can also be added anywhere',
+  'Generic toolbars (available for taskbar and windows)',
+  'Better dialogs',
+  'Window footers',
+  'Generic list view with multiselect, custom item column rendering, sorting with custom comparer option for each column',
+  'No desktop widgets',
+  'ES6 modules',
+];
+---
+
+<Base
+  title="NjDesktop 2"
+  description="NjDesktop 2: a CSS-driven JavaScript desktop environment for modern browsers, with windows, menus, toolbars, icon lists, list views, tiling and themes. MIT licensed."
+  current="njdesktop"
+  sections={[
+    { label: 'Themes', id: 'themes' },
+    { label: 'Get started', id: 'start' },
+    { label: 'Features', id: 'njdesktop' },
+    { label: 'Demo', id: 'demo' },
+    { label: 'Documentation', id: 'docs' },
+    { label: 'News', id: 'news' },
+  ]}
+>
+  <ProjectHero slot="hero" project={project} overlap />
+
+  <section id="themes" class="lift" aria-label="Screenshots by theme">
+    <ThemeGallery />
+  </section>
+
+  <section id="start" aria-labelledby="start-title">
+    <h2 id="start-title" class="reveal">Get started</h2>
+    <div class="split reveal">
+      <div>
+        <p>
+          Import NjDesktop and its main SCSS file, give it an element to live in, and you have a working desktop
+          environment. Windows and dialogs are created by calling methods of the main unit.
+        </p>
+        <p><a href="https://github.com/beerwin/njdesktop2/blob/master/docs/getting_started.md">Read the getting started guide</a></p>
+      </div>
+      <CodeWindow title="app.js" lang="js" code={startCode} />
+    </div>
+  </section>
+
+  <section id="njdesktop" aria-labelledby="features-title">
+    <span id="njDesktop"></span>
+    <h2 id="features-title" class="reveal">Features</h2>
+    <ul class="features">
+      {
+        features.map((f, i) => (
+          <li class="feature reveal" style={`--d:${(i % 3) * 90}`}>
+            <span class="feature-icon">
+              <Icon name={f.icon} />
+            </span>
+            <h3>{f.title}</h3>
+            <p set:html={f.html} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 class="subhead reveal">Differences from NjDesktop 1</h3>
+    <blockquote class="reveal">Important note: this version is not compatible with NjDesktop 1.</blockquote>
+    <ul class="checklist reveal">
+      {differences.map((d) => <li>{d}</li>)}
+    </ul>
+
+    <h3 class="subhead reveal">Background</h3>
+    <p class="reveal">
+      NjDesktop is one of my personal projects. The first version was written for a client who was a fan of the web
+      desktop. The project looked nice in it and its features did fit nicely in a desktop environment. However, the
+      first version was put together in a hurry and later features had always shown that they were an afterthought.
+      NjDesktop 2 is here to fix that.
+    </p>
+  </section>
+
+  <section id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title" class="reveal">Demo</h2>
+    <ul class="tiles">
+      <li class="reveal">
+        <a href="https://njdesktop.nagyervin.eu">
+          <Icon name="play" />
+          <strong>Using as a module</strong>
+          <span>The demo application, built with NjDesktop imported as an ES module.</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:90">
+        <a href="https://njdesktop.nagyervin.eu/demo-standalone.html">
+          <Icon name="browser" />
+          <strong>Using as a standalone script</strong>
+          <span>NjDesktop loaded directly in the browser with a script tag.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title" class="reveal">Documentation</h2>
+    <ul class="tiles three">
+      <li class="reveal">
+        <a href="https://github.com/beerwin/njdesktop2/blob/master/docs/index.md">
+          <Icon name="book" /><strong>Documentation</strong><span>github.com/beerwin/njdesktop2/docs</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:90">
+        <a href="https://github.com/beerwin/njdesktop2">
+          <Icon name="github" /><strong>GitHub repository</strong><span>github.com/beerwin/njdesktop2</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:180">
+        <a href="https://www.npmjs.com/package/njdesktop">
+          <Icon name="package" /><strong>npm package</strong><span>npmjs.com/package/njdesktop</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="news" aria-labelledby="news-title">
+    <h2 id="news-title" class="reveal">News</h2>
+    <ReleaseList releases={releases} />
+  </section>
+</Base>

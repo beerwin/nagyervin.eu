@@ -1,0 +1,274 @@
+---
+/**
+ * The site's globe logo, redrawn as an animated SVG: a blue sphere inside a turning wire cage,
+ * with a satellite on a tilted orbit. Decorative only.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const R = 150; // cage radius; the ball inside is smaller (134), so the cage visibly surrounds it
+const halfMeridians = 12; // 6 full meridians, each drawn as two halves 180° apart
+// Parallels, seen slightly from above: the upper arc is the far side (behind the ball), the lower arc the near side.
+const latitudes = [-0.72, -0.38, 0, 0.38, 0.72].map((f) => {
+  const rx = R * Math.sqrt(1 - f * f);
+  const cy = 200 + f * R;
+  const ry = rx * 0.2;
+  return {
+    back: `M ${200 - rx} ${cy} A ${rx} ${ry} 0 0 1 ${200 + rx} ${cy}`,
+    front: `M ${200 + rx} ${cy} A ${rx} ${ry} 0 0 1 ${200 - rx} ${cy}`,
+  };
+});
+// A half meridian runs pole to pole; turned by angle a, it bulges sideways by R·cos(a) and is on the near side
+// while sin(a) > 0. Each is drawn twice, behind and in front of the ball, and only the right copy shows; they
+// swap at the rim, outside the ball. The script below redraws the shapes as the cage turns; this is the
+// starting position, which is also what shows without JavaScript or with reduced motion.
+const K = 0.5523; // cubic Bézier constant for a quarter ellipse
+const f = (n: number) => n.toFixed(1);
+const meridianPath = (k: number) =>
+  `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
+  `C${f(200 + k)} ${f(200 + R * K)} ${f(200 + k * K)} ${200 + R} 200 ${200 + R}`;
+const meridians = Array.from({ length: halfMeridians }, (_, i) => {
+  const a = (2 * Math.PI * i) / halfMeridians;
+  const front = Math.sin(a) > 1e-9;
+  return { d: meridianPath(R * Math.cos(a)), front: front ? 1 : 0, back: front ? 0 : 1 - 0.5 * -Math.sin(a) };
+});
+// Orbit: a tilted ellipse. The satellite runs along the front half (over the sphere) first, then behind it.
+const orbit = { rx: 186, ry: 44 };
+const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 + orbit.rx} 200`;
+const orbitBack = `M ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 + orbit.rx} 200`;
+const orbitFront = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 - orbit.rx} 200`;
+const tilt = 'rotate(-16 200 200)';
+// The satellite goes round its (circular) orbit at a steady speed, so seen at this slant it slows down at the two
+// turns and speeds up along the long sides. animateMotion measures progress along the drawn ellipse, so each
+// keyPoint is the share of the ellipse's length covered after an equal step of angle. It is also a little
+// larger in front of the globe and smaller behind, and darker where it passes through the globe's shadow.
+const satSteps = 144;
+const satAngles = Array.from({ length: satSteps + 1 }, (_, k) => (2 * Math.PI * k) / satSteps);
+const satLengths = satAngles.map(() => 0);
+for (let k = 1; k <= satSteps; k++) {
+  let len = 0;
+  for (let j = 0; j < 40; j++) {
+    const t = satAngles[k - 1] + ((j + 0.5) / 40) * (satAngles[k] - satAngles[k - 1]);
+    len += Math.hypot(orbit.rx * Math.sin(t), orbit.ry * Math.cos(t)) * ((satAngles[k] - satAngles[k - 1]) / 40);
+  }
+  satLengths[k] = satLengths[k - 1] + len;
+}
+const satTotal = satLengths[satSteps];
+const satKeyTimes = satAngles.map((_, k) => (k / satSteps).toFixed(4)).join(';');
+const satKeyPoints = satLengths.map((l, k) => (k === satSteps ? '1' : (l / satTotal).toFixed(4))).join(';');
+const satRadius = satAngles.map((t) => (6.6 + 1.4 * Math.sin(t)).toFixed(2)).join(';');
+// The shadow: the light comes from where the ball's highlight is (upper right, towards the viewer). The ball
+// (r 134) shades the cylinder behind it; the satellite's 3D position comes from the orbit seen at a slant
+// (depth = √(rx² − ry²)·sin t) and turned by the orbit's tilt. The edge is softened over ±12 units.
+const ballR = 134;
+const light = (() => {
+  const x = 0.16 * 2 * ballR;
+  const y = -0.2 * 2 * ballR;
+  return [x / ballR, y / ballR, Math.sqrt(ballR * ballR - x * x - y * y) / ballR];
+})();
+const orbitDepth = Math.sqrt(orbit.rx * orbit.rx - orbit.ry * orbit.ry);
+const tiltRad = (-16 * Math.PI) / 180;
+const satShadow = satAngles
+  .map((t) => {
+    const ox = orbit.rx * Math.cos(t);
+    const oy = orbit.ry * Math.sin(t);
+    const x = ox * Math.cos(tiltRad) - oy * Math.sin(tiltRad);
+    const y = ox * Math.sin(tiltRad) + oy * Math.cos(tiltRad);
+    const z = orbitDepth * Math.sin(t);
+    const along = x * light[0] + y * light[1] + z * light[2];
+    if (along >= 0) return '0';
+    const off = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
+    const k = Math.min(1, Math.max(0, (ballR + 12 - off) / 24));
+    return (0.62 * k * k * (3 - 2 * k)).toFixed(3);
+  })
+  .join(';');
+// The cage's axis leans 27° to the right, like a globe on its stand. A turn within the picture plane keeps the
+// near and far halves where they are, so the layering around the ball still holds.
+const cageTilt = 'rotate(27 200 200)';
+---
+
+<!-- Four stacked layers, so the moving satellite never makes the browser redraw the shaded cage:
+     glow and far orbit, the satellite behind, the ball in its cage, then the near orbit and satellite. -->
+<div class:list={['globe', className]} aria-hidden="true">
+  <div class="globe-float">
+  <svg viewBox="0 0 400 400" focusable="false">
+    <defs>
+      <radialGradient id="globe-glow" r="50%">
+        <stop offset="0.55" stop-color="#5aa8ff" stop-opacity="0.45"></stop>
+        <stop offset="1" stop-color="#5aa8ff" stop-opacity="0"></stop>
+      </radialGradient>
+      <!-- The orbit: a flat, see-through ribbon under the same light as the cage (the counter-rotation undoes the
+           orbit's tilt, so the light stays upper right). Used by the near orbit in the top layer too. -->
+      <radialGradient id="globe-orbit" gradientUnits="userSpaceOnUse" cx="292" cy="118" r="265" gradientTransform="rotate(16 200 200)">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="0.45" stop-color="#d6e6f8"></stop>
+        <stop offset="0.8" stop-color="#5c6c84"></stop>
+        <stop offset="1" stop-color="#1a2332"></stop>
+      </radialGradient>
+    </defs>
+    <circle cx="200" cy="200" r="198" fill="url(#globe-glow)"></circle>
+    <g transform={tilt} fill="none" stroke="url(#globe-orbit)" stroke-opacity="0.4" stroke-width="2">
+      <path d={orbitBack}></path>
+    </g>
+  </svg>
+
+  <svg viewBox="0 0 400 400" focusable="false">
+    <defs>
+      <!-- A small yellow ball under the same light: bright at the upper right, dark at the lower left
+           (the counter-rotation undoes the orbit's tilt). -->
+      <radialGradient id="globe-sat" cx="0.66" cy="0.3" r="0.8" gradientTransform="rotate(16 0.5 0.5)">
+        <stop offset="0" stop-color="#fff6d8"></stop>
+        <stop offset="0.3" stop-color="#ffd166"></stop>
+        <stop offset="0.75" stop-color="#b8860b"></stop>
+        <stop offset="1" stop-color="#3d2a00"></stop>
+      </radialGradient>
+    </defs>
+    <g transform={tilt} class="globe-satellite">
+      <g>
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath} calcMode="linear" keyTimes={satKeyTimes} keyPoints={satKeyPoints}></animateMotion>
+        <circle r="7" fill="url(#globe-sat)">
+          <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
+        </circle>
+        <circle r="7" fill="#000000" opacity="0">
+          <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
+          <animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satShadow}></animate>
+        </circle>
+      </g>
+    </g>
+  </svg>
+
+  <svg viewBox="0 0 400 400" focusable="false">
+    <defs>
+      <!-- Lit from the upper right, like the hero behind it. -->
+      <radialGradient id="globe-sphere" cx="66%" cy="30%" r="78%">
+        <stop offset="0" stop-color="#8cc0ff"></stop>
+        <stop offset="0.42" stop-color="#2a6fd6"></stop>
+        <stop offset="1" stop-color="#08245c"></stop>
+      </radialGradient>
+      <!-- The ball's shadow side: black deepening towards the lower left. -->
+      <radialGradient id="globe-shade" cx="70%" cy="28%" r="88%">
+        <stop offset="0.38" stop-color="#000000" stop-opacity="0"></stop>
+        <stop offset="0.72" stop-color="#000000" stop-opacity="0.32"></stop>
+        <stop offset="1" stop-color="#000000" stop-opacity="0.78"></stop>
+      </radialGradient>
+      <!-- The cage's lines, shaded by where they are on screen (the counter-rotation undoes the cage's tilt, so the
+           shading stays put while the cage turns): white near the light, near black on the far side. Back and front
+           copies share it, so they still match where they swap at the rim. -->
+      <radialGradient id="globe-wire" gradientUnits="userSpaceOnUse" cx="292" cy="118" r="265" gradientTransform="rotate(-27 200 200)">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="0.36" stop-color="#e4eef9"></stop>
+        <stop offset="0.66" stop-color="#7d8ca0"></stop>
+        <stop offset="0.9" stop-color="#1c2433"></stop>
+        <stop offset="1" stop-color="#0b1018"></stop>
+      </radialGradient>
+      <!-- Round bars: each line also gets a darker underside away from the light and a thin gleam towards it. -->
+      <radialGradient id="globe-wire-dark" gradientUnits="userSpaceOnUse" cx="292" cy="118" r="265" gradientTransform="rotate(-27 200 200)">
+        <stop offset="0" stop-color="#8fa3bb"></stop>
+        <stop offset="0.5" stop-color="#3e4b5e"></stop>
+        <stop offset="1" stop-color="#03060b"></stop>
+      </radialGradient>
+      <radialGradient id="globe-wire-gleam" gradientUnits="userSpaceOnUse" cx="292" cy="118" r="265" gradientTransform="rotate(-27 200 200)">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1"></stop>
+        <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.55"></stop>
+        <stop offset="1" stop-color="#cfe0f5" stop-opacity="0.12"></stop>
+      </radialGradient>
+
+      <!-- The cage's lines, defined once and drawn below as three passes (underside, body, gleam). -->
+      <g id="globe-cage-back" transform={cageTilt}>
+        <g class="globe-parallels-back">{latitudes.map((l) => <path d={l.back}></path>)}</g>
+        {meridians.map((m, i) => <path class="globe-meridian" data-back={i} d={m.d} opacity={f(m.back)}></path>)}
+      </g>
+      <g id="globe-cage-front" transform={cageTilt}>
+        {latitudes.map((l) => <path d={l.front}></path>)}
+        {meridians.map((m, i) => <path class="globe-meridian" data-front={i} d={m.d} opacity={m.front}></path>)}
+        <circle cx="200" cy="200" r={R}></circle>
+      </g>
+    </defs>
+
+    <!-- The far side of the cage, behind the ball. -->
+    <!-- Meridians look exactly like the near side where they swap layers (at the rim) and dim gradually behind. -->
+    <g class="globe-cage" fill="none" stroke-linecap="round">
+      <use href="#globe-cage-back" stroke="url(#globe-wire-dark)" stroke-width="4.4" transform="translate(-0.7 0.7)"></use>
+      <use href="#globe-cage-back" stroke="url(#globe-wire)" stroke-width="3"></use>
+      <use href="#globe-cage-back" stroke="url(#globe-wire-gleam)" stroke-width="1.1" transform="translate(0.8 -0.8)"></use>
+    </g>
+
+    <circle cx="200" cy="200" r="134" fill="url(#globe-sphere)"></circle>
+    <circle cx="200" cy="200" r="134" fill="url(#globe-shade)"></circle>
+    <ellipse cx="240" cy="140" rx="58" ry="34" fill="#ffffff" opacity="0.18" transform="rotate(30 240 140)"></ellipse>
+
+    <!-- The near side of the cage, in front of the ball. -->
+    <g class="globe-cage" fill="none" stroke-linecap="round">
+      <use href="#globe-cage-front" stroke="url(#globe-wire-dark)" stroke-width="4.4" transform="translate(-0.7 0.7)"></use>
+      <use href="#globe-cage-front" stroke="url(#globe-wire)" stroke-width="3"></use>
+      <use href="#globe-cage-front" stroke="url(#globe-wire-gleam)" stroke-width="1.1" transform="translate(0.8 -0.8)"></use>
+    </g>
+  </svg>
+
+  <svg viewBox="0 0 400 400" focusable="false">
+    <g transform={tilt} fill="none" stroke="url(#globe-orbit)" stroke-opacity="0.72" stroke-width="2.5">
+      <path d={orbitFront}></path>
+    </g>
+    <g transform={tilt} class="globe-satellite">
+      <g>
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath} calcMode="linear" keyTimes={satKeyTimes} keyPoints={satKeyPoints}></animateMotion>
+        <animate attributeName="opacity" values="1;0" keyTimes="0;0.5" calcMode="discrete" dur="9s" repeatCount="indefinite"></animate>
+        <circle r="7" fill="url(#globe-sat)">
+          <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
+        </circle>
+        <circle r="7" fill="#000000" opacity="0">
+          <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
+          <animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satShadow}></animate>
+        </circle>
+      </g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<script>
+  // Turns the cage: redraws each half meridian's shape about 20 times a second while the globe is on screen.
+  // Drawing the true shape keeps the line width constant without scaling tricks, which made the browser
+  // repaint a huge area every frame.
+  const R = 150;
+  const K = 0.5523;
+  const PERIOD = 60000; // ms for a full turn
+  const f = (n: number) => n.toFixed(1);
+  const path = (k: number) =>
+    `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
+    `C${f(200 + k)} ${f(200 + R * K)} ${f(200 + k * K)} ${200 + R} 200 ${200 + R}`;
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const globe of document.querySelectorAll<HTMLElement>('.globe')) {
+      const fronts = [...globe.querySelectorAll<SVGPathElement>('[data-front]')];
+      const backs = [...globe.querySelectorAll<SVGPathElement>('[data-back]')];
+      const n = fronts.length;
+      let elapsed = 0;
+      let last = 0;
+      let raf = 0;
+      const frame = (now: number) => {
+        raf = requestAnimationFrame(frame);
+        if (last && now - last < 48) return; // about 20 redraws a second: at a minute a turn, under 1px a step
+        elapsed += last ? Math.min(now - last, 100) : 0;
+        last = now;
+        const base = (elapsed / PERIOD) * 2 * Math.PI;
+        for (let i = 0; i < n; i++) {
+          const a = base + (2 * Math.PI * i) / n;
+          const d = path(R * Math.cos(a));
+          const s = Math.sin(a);
+          fronts[i].setAttribute('d', d);
+          backs[i].setAttribute('d', d);
+          fronts[i].setAttribute('opacity', s > 0 ? '1' : '0');
+          backs[i].setAttribute('opacity', s > 0 ? '0' : f(1 + 0.5 * s));
+        }
+      };
+      new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(raf);
+        last = 0;
+        if (e.isIntersecting) raf = requestAnimationFrame(frame);
+      }).observe(globe);
+    }
+  }
+</script>

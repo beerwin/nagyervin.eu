@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import ChunkFlow from '../components/ChunkFlow.astro';
+import CodeWindow from '../components/CodeWindow.astro';
+import Icon from '../components/Icon.astro';
+import ProjectHero from '../components/ProjectHero.astro';
+import ReleaseList from '../components/ReleaseList.astro';
+import RetryChart from '../components/RetryChart.astro';
+import { projects } from '../data/projects';
+import { getReleases } from '../data/releases';
+
+const project = projects['ne-chunk-uploader'];
+const releases = await getReleases('ne-chunk-uploader');
+
+// Option, event and payload names as in the library's README and src/chunk-uploader.js.
+const usage = `
+import { NEChunkUploader, ExponentialBackOffRetryStrategy } from 'ne-chunk-uploader'
+
+const uploader = new NEChunkUploader({
+  uploadChunkURL: '/api/upload',
+  file: input.files[0],
+  chunkSize: 5 * 1024 * 1024,
+  retryStrategy: new ExponentialBackOffRetryStrategy(3, 1000),
+})
+
+uploader.addEventListener('progress', ({ percentage }) => (bar.value = percentage))
+uploader.addEventListener('complete', () => showDone())
+uploader.addEventListener('error', ({ error }) => showError(error))
+
+await uploader.upload()
+`;
+---
+
+<Base
+  title="NE-Chunk-Uploader"
+  description="NE-Chunk-Uploader: a headless chunked file uploader for JavaScript. No UI, just events, so it works with React, Angular, Vue or Node.js. MIT licensed."
+  current="ne-chunk-uploader"
+  sections={[
+    { label: "What's different", id: 'ne-chunk-uploader' },
+    { label: 'Usage', id: 'usage' },
+    { label: 'Retry strategies', id: 'retries' },
+    { label: 'Documentation', id: 'docs' },
+    { label: 'News', id: 'news' },
+  ]}
+>
+  <ProjectHero slot="hero" project={project}>
+    <ChunkFlow slot="visual" />
+  </ProjectHero>
+
+  <section id="ne-chunk-uploader" aria-labelledby="different-title">
+    <h2 id="different-title" class="reveal">What's different?</h2>
+    <ul class="features">
+      <li class="feature reveal">
+        <span class="feature-icon"><Icon name="eye" /></span>
+        <h3>No UI, just events</h3>
+        <p>
+          This library doesn't provide a UI. Just a handful of events to allow you to update your own UI. Depending on
+          what kind of network driver you are using, this can even be used in Node.js (not just web browsers).
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:90">
+        <span class="feature-icon"><Icon name="node" /></span>
+        <h3>Any framework, or Node.js</h3>
+        <p>
+          The lack of coupled UI makes it suitable for use with any framework (React, Angular, Vue, etc.). It's also
+          possible to use in Node.js server-side scripts.
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:180">
+        <span class="feature-icon"><Icon name="plug" /></span>
+        <h3>Pluggable drivers</h3>
+        <p>
+          Although it only has a driver for the browser's Fetch API, other drivers can be implemented (XMLHttpRequest,
+          WebSockets, etc.). This removes protocol dependency.
+        </p>
+      </li>
+    </ul>
+
+    <h3 class="subhead reveal">Background</h3>
+    <p class="reveal">
+      NE-Chunk-Uploader is a personal take on a headless JavaScript-based chunked file uploader. The most popular
+      solutions on npm include UI code, which makes them very large and often hinders styling.
+    </p>
+  </section>
+
+  <section id="usage" aria-labelledby="usage-title">
+    <h2 id="usage-title" class="reveal">Usage</h2>
+    <div class="split reveal">
+      <div>
+        <p>
+          Give it the file and your upload endpoint, listen to the events you care about, and call
+          <code>upload()</code>. The file goes up in <code>chunkSize</code> pieces, each with its offsets, the chunk count
+          and an upload id, so the server can put it back together.
+        </p>
+        <p>Events: <code>progress</code>, <code>chunkRetry</code>, <code>complete</code>, <code>error</code> and <code>abort</code>.</p>
+      </div>
+      <CodeWindow title="upload.js" lang="js" code={usage} />
+    </div>
+  </section>
+
+  <section id="retries" aria-labelledby="retries-title">
+    <h2 id="retries-title" class="reveal">Retry strategies</h2>
+    <p class="reveal">
+      A retry strategy tells the uploader how many times a chunk is retried before it gives up, and how long it waits
+      in between. You can also write your own.
+    </p>
+    <div class="reveal"><RetryChart /></div>
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title" class="reveal">Documentation</h2>
+    <ul class="tiles three">
+      <li class="reveal">
+        <a href="https://github.com/beerwin/ne-chunk-uploader/blob/master/README.md">
+          <Icon name="book" /><strong>Documentation</strong><span>github.com/beerwin/ne-chunk-uploader README</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:90">
+        <a href="https://github.com/beerwin/ne-chunk-uploader">
+          <Icon name="github" /><strong>GitHub repository</strong><span>github.com/beerwin/ne-chunk-uploader</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:180">
+        <a href="https://www.npmjs.com/package/ne-chunk-uploader">
+          <Icon name="package" /><strong>npm package</strong><span>npmjs.com/package/ne-chunk-uploader</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="news" aria-labelledby="news-title">
+    <h2 id="news-title" class="reveal">News</h2>
+    <ReleaseList releases={releases} />
+  </section>
+</Base>

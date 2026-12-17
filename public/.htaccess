@@ -1,0 +1,29 @@
+# Settings for the shared host (LiteSpeed, reads Apache .htaccess). Ignored by servers that don't read .htaccess.
+# This file also governs the other sites in folders below it (subdomains, addon domains), so the rules apply to
+# nagyervin.eu itself only. The deploy never overwrites an existing .htaccess: on the server, this sits below
+# cPanel's PHP handler block (merged by hand).
+#
+# No ErrorDocument here: this host ignores it inside <If>, and outside it, it would also replace the 404 page of
+# the sites in the folders below. Missing files are rewritten to 404.php instead, for this host only.
+<If "%{HTTP_HOST} =~ /^(www\.)?nagyervin\.eu$/i">
+  <IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  </IfModule>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
+  </IfModule>
+</If>
+
+# The old site listed its posts at /blog.html; send that address to the article list for good.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?nagyervin\.eu$ [NC]
+  RewriteRule ^blog\.html$ /articles.html [R=301,L]
+
+  # Missing files get the site's own not-found page; 404.php sends it with a 404 status.
+  RewriteCond %{HTTP_HOST} ^(www\.)?nagyervin\.eu$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /404.php [L]
+</IfModule>

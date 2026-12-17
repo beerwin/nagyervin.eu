@@ -1,0 +1,131 @@
+---
+import '@fontsource-variable/quicksand';
+import '../styles/global.css';
+import Sidebar, { type NavSection, type PageId } from '../components/Sidebar.astro';
+
+interface Props {
+  /** Page title; " – Nagy Ervin" is appended except on the home page. */
+  title?: string;
+  description: string;
+  current: PageId;
+  sections?: NavSection[];
+  /** Publication date, for articles. */
+  published?: Date;
+}
+
+const { title, description, current, sections = [], published } = Astro.props;
+const fullTitle = title ? `${title} – Nagy Ervin` : 'Nagy Ervin – nagyervin.eu';
+const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site);
+const isNotFound = current === 'none';
+const ogImage = new URL('/og.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {isNotFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#3e3e3e" />
+
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)} />}
+    <meta property="og:site_name" content="nagyervin.eu" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!isNotFound && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Runs before first paint: theme without a flash, and the menu starts closed only when JS is available. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <Sidebar current={current} sections={sections} />
+      <main id="main" class="pane" tabindex="-1">
+        <slot name="hero" />
+        <div class="content">
+          <slot />
+        </div>
+        <footer class="site-footer">
+          <p>
+            NjDesktop 2, NE-Chunk-Uploader, Hotseat and the <a href="https://github.com/beerwin/nagyervin.eu">source code of this site</a>
+            are licensed under the MIT license.
+          </p>
+          <p><a href="#main" class="to-top">Back to top ↑</a></p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Decorative loops (heroes, globe, diagrams, card visuals) pause while off screen, to spare the GPU. -->
+    <script is:inline>
+      (() => {
+        if (!('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            e.target.classList.toggle('offscreen', !e.isIntersecting);
+            e.target.querySelectorAll('svg').forEach((svg) => (e.isIntersecting ? svg.unpauseAnimations?.() : svg.pauseAnimations?.()));
+          }
+        });
+        document.querySelectorAll('.hero, .showcase-card, .arch').forEach((el) => io.observe(el));
+      })();
+    </script>
+
+    <!-- Scroll reveals and counters. Without JS, or with reduced motion, everything is simply shown. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const items = document.querySelectorAll('.reveal');
+        const counters = document.querySelectorAll('[data-count]');
+        if (reduce || !('IntersectionObserver' in window)) {
+          items.forEach((el) => el.classList.add('in'));
+          return;
+        }
+        root.classList.add('motion');
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+        counters.forEach((el) => {
+          const end = Number(el.dataset.count);
+          const start = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / 1400);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(tick);
+        });
+      })();
+    </script>
+  </body>
+</html>

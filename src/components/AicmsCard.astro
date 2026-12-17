@@ -1,0 +1,29 @@
+---
+/**
+ * A small, personal pointer to aicms, the product Nagy Ervin's team builds at Lynx Solutions.
+ * Lives in the sidebar under the navigation (inside the menu panel on small screens).
+ * Wording about the product is taken from getaicms.com.
+ */
+import { Image } from 'astro:assets';
+// The logo as getaicms.com draws it in its header (captured from the live site, not redrawn).
+import logo from '../assets/aicms-logo.png';
+---
+
+<div class="promo">
+  <div class="promo-card">
+    <p class="promo-kicker">Look what we've built</p>
+    <p class="promo-title">
+      <a href="https://getaicms.com"><Image src={logo} alt="aicms" height={30} densities={[1, 2]} class="promo-logo" /></a>
+    </p>
+    <p class="promo-text">
+      Our product at Lynx Solutions: your business website, which you change just by asking.
+    </p>
+    <p class="promo-cta" aria-hidden="true">
+      Take a look
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </p>
+    <p class="promo-by">
+      by <a href="https://www.lynxsolutions.eu/">Lynx Solutions</a> · Mureș, Romania
+    </p>
+  </div>
+</div>

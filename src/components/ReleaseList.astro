@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import {
+  formatDate,
+  isoDate,
+  npmVersionUrl,
+  releaseAnchor,
+  releaseTitle,
+  type Release,
+} from '../data/releases';
+
+interface Props {
+  releases: Release[];
+}
+
+const { releases } = Astro.props;
+const rendered = await Promise.all(releases.map(async (r) => ({ r, Content: (await render(r)).Content })));
+---
+
+<div class="releases">
+  {
+    rendered.map(({ r, Content }, i) => {
+      const npm = npmVersionUrl(r);
+      return (
+        <article class:list={['release', 'reveal', { security: r.data.security }]} id={releaseAnchor(r)} style={`--d:${Math.min(i, 4) * 70}`}>
+          <div class="release-head">
+            <h3>{releaseTitle(r)}</h3>
+            <div class="release-meta">
+              {r.data.security && <span class="tag">Security</span>}
+              <time datetime={isoDate(r.data.date)}>{formatDate(r.data.date)}</time>
+              {npm && (
+                <a href={npm} aria-label={`${releaseTitle(r)} on npm`}>
+                  npm
+                </a>
+              )}
+            </div>
+          </div>
+          <div class="release-body">
+            <Content />
+          </div>
+        </article>
+      );
+    })
+  }
+</div>
