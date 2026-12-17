@@ -45,7 +45,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = ['/', '/njdesktop.html', '/ne-chunk-uploader.html', '/articles.html', '/the-bare-rig.html', '/local-model-harness.html', '/404.html'];
+const pages = ['/', '/njdesktop.html', '/ne-chunk-uploader.html', '/hotseat.html', '/articles.html', '/the-bare-rig.html', '/local-model-harness.html', '/404.html'];
 // Links that existed on the old site and must keep resolving.
 const legacyLinks = [
   '/#news',

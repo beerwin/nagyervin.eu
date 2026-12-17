@@ -9,7 +9,7 @@ import { z } from 'astro/zod';
 const releases = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/releases' }),
   schema: z.object({
-    project: z.enum(['njdesktop', 'ne-chunk-uploader']),
+    project: z.enum(['njdesktop', 'ne-chunk-uploader', 'hotseat']),
     version: z.string(),
     /** Heading override, e.g. "NjDesktop 2 released". Defaults to "<project name> <version>". */
     title: z.string().optional(),

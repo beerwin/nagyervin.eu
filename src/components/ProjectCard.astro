@@ -22,7 +22,7 @@ const latest = await getLatestRelease(project.id);
       <span class="badge">v{latest.data.version}</span>
       <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time>
     </p>
-    <h3>
+    <h3 class="card-title">
       <a href={project.path}>
         {project.name}
         <Icon name="arrow" class="card-arrow" />

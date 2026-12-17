@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ChunkFlow from '../components/ChunkFlow.astro';
+import HotseatFlow from '../components/HotseatFlow.astro';
 import Globe from '../components/Globe.astro';
 import Icon from '../components/Icon.astro';
 import MmGrid from '../components/MmGrid.astro';
@@ -13,7 +14,7 @@ import { projects } from '../data/projects';
 import { getLatestRelease, getReleases } from '../data/releases';
 import njShot from '../assets/njdesktop/clean-dark.png';
 
-const latest = await Promise.all([getLatestRelease('ne-chunk-uploader'), getLatestRelease('njdesktop')]);
+const latest = await Promise.all([getLatestRelease('hotseat'), getLatestRelease('ne-chunk-uploader'), getLatestRelease('njdesktop')]);
 latest.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const all = await getReleases();
 const recentArticles = getArticles().slice(0, 2);
@@ -21,7 +22,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
 ---
 
 <Base
-  description="Nagy Ervin, full-stack developer. Home of NjDesktop 2, a JavaScript desktop environment, and NE-Chunk-Uploader, a headless chunked file uploader."
+  description="Nagy Ervin, full-stack developer. Home of NjDesktop 2, a JavaScript desktop environment, NE-Chunk-Uploader, a headless chunked file uploader, and Hotseat, a proxy that runs the right local AI model for each request."
   current="home"
   sections={[
     { label: 'Projects', id: 'projects' },
@@ -37,8 +38,9 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
         <p class="hero-hello rise" style="--i:0">Hi, I'm</p>
         <h1 class="rise" style="--i:1">Nagy Ervin</h1>
         <p class="hero-lead rise" style="--i:2">
-          Full-stack developer at <a href="https://www.lynxsolutions.eu/">Lynx Solutions</a>. I also build open-source JavaScript
-          libraries: a desktop environment for the browser and a headless chunked file uploader.
+          Full-stack developer at <a href="https://www.lynxsolutions.eu/">Lynx Solutions</a>. I also build open-source software:
+          a desktop environment for the browser, a headless chunked file uploader, and Hotseat, a proxy that runs the right
+          local AI model for each request.
         </p>
         <ul class="links rise" style="--i:3">
           <li>
@@ -49,7 +51,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
           </li>
         </ul>
         <dl class="hero-stats rise" style="--i:4">
-          <div><dt>open-source libraries</dt><dd data-count="2">2</dd></div>
+          <div><dt>open-source projects</dt><dd data-count="3">3</dd></div>
           <div><dt>releases</dt><dd data-count={all.length}>{all.length}</dd></div>
           <div><dt>NjDesktop 2 released</dt><dd>{njSince}</dd></div>
         </dl>
@@ -62,7 +64,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
 
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title" class="reveal">Projects</h2>
-    <div class="showcase">
+    <div class="showcase three">
       <ProjectCard project={projects.njdesktop}>
         <Image
           src={njShot}
@@ -74,6 +76,9 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
       <ProjectCard project={projects['ne-chunk-uploader']} delay={120}>
         <div class="card-visual-blue"><ChunkFlow /></div>
       </ProjectCard>
+      <ProjectCard project={projects.hotseat} delay={240}>
+        <div class="card-visual-blue"><HotseatFlow /></div>
+      </ProjectCard>
     </div>
   </section>
 
@@ -81,7 +86,8 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
     <h2 id="news-title" class="reveal">News</h2>
     <ReleaseList releases={latest} />
     <p class="more-link reveal">
-      More news on <a href="/njdesktop.html#news">NjDesktop 2</a> and <a href="/ne-chunk-uploader.html#news">NE-Chunk-Uploader</a>
+      More news on <a href="/njdesktop.html#news">NjDesktop 2</a>, <a href="/ne-chunk-uploader.html#news">NE-Chunk-Uploader</a>
+      and <a href="/hotseat.html#news">Hotseat</a>
     </p>
   </section>
 
@@ -103,7 +109,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
           My name is Nagy Ervin and I'm a full-stack developer at <a href="https://www.lynxsolutions.eu/">Lynx Solutions</a>.
         </p>
         <p>
-          NjDesktop 2 and NE-Chunk-Uploader are personal projects, published under the MIT license. Their source, and the
+          NjDesktop 2, NE-Chunk-Uploader and Hotseat are personal projects, published under the MIT license. Their source, and the
           source of this site, is on <a href="https://github.com/beerwin">GitHub</a>.
         </p>
       </div>

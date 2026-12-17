@@ -4,7 +4,7 @@ import logo from '../assets/logo.png';
 import { projects } from '../data/projects';
 import AicmsCard from './AicmsCard.astro';
 
-export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'articles' | 'none';
+export type PageId = 'home' | 'njdesktop' | 'ne-chunk-uploader' | 'hotseat' | 'articles' | 'none';
 
 export interface NavSection {
   label: string;
@@ -23,6 +23,7 @@ const pages: { id: PageId; label: string; href: string }[] = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'njdesktop', label: projects.njdesktop.name, href: projects.njdesktop.path },
   { id: 'ne-chunk-uploader', label: projects['ne-chunk-uploader'].name, href: projects['ne-chunk-uploader'].path },
+  { id: 'hotseat', label: projects.hotseat.name, href: projects.hotseat.path },
   { id: 'articles', label: 'Articles', href: '/articles.html' },
 ];
 // The current page is marked "page"; on an article, the Articles entry is marked as the current section of the site.

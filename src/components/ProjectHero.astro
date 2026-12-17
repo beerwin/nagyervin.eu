@@ -12,7 +12,13 @@ interface Props {
 
 const { project, overlap = false } = Astro.props;
 const latest = await getLatestRelease(project.id);
-const linkIcons: Record<string, IconName> = { 'Live demo': 'play', Documentation: 'book', GitHub: 'github', npm: 'package' };
+const linkIcons: Record<string, IconName> = {
+  'Live demo': 'play',
+  Documentation: 'book',
+  GitHub: 'github',
+  npm: 'package',
+  'Build log': 'article',
+};
 ---
 
 <header class:list={['hero', 'project-hero', { 'has-overlap': overlap }]}>
@@ -25,7 +31,7 @@ const linkIcons: Record<string, IconName> = { 'Live demo': 'play', Documentation
       </p>
       <h1 class="rise" style="--i:1">{project.name}</h1>
       <p class="hero-lead rise" style="--i:2">{project.tagline}</p>
-      <pre class="install rise" style="--i:3" aria-label="Install with npm"><code>npm install {project.npmPackage}</code></pre>
+      <pre class="install rise" style="--i:3" aria-label={project.installLabel}><code>{project.install}</code></pre>
       <ul class="links rise" style="--i:4">
         {
           project.links.map((link, i) => (

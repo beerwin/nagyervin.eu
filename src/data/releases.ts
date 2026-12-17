@@ -33,8 +33,10 @@ export function releaseTitle(r: Release): string {
 }
 
 export function npmVersionUrl(r: Release): string | undefined {
+  const pkg = projects[r.data.project].npmPackage;
+  if (!pkg) return undefined;
   const version = r.data.npmVersion ?? (r.data.version.split('.').length === 3 ? r.data.version : undefined);
-  return version && `https://www.npmjs.com/package/${projects[r.data.project].npmPackage}/v/${version}`;
+  return version && `https://www.npmjs.com/package/${pkg}/v/${version}`;
 }
 
 export function releaseAnchor(r: Release): string {
