@@ -798,7 +798,7 @@ blockquote {
   transform-box: view-box;
   transform-origin: 200px 200px;
   animation-name: meridian, meridian-front;
-  animation-timing-function: ease-in-out, step-end;
+  animation-timing-function: linear, step-end;
   animation-iteration-count: infinite;
 }
 
@@ -840,14 +840,82 @@ blockquote {
   }
 }
 
+/* A steady turn seen from the side: the width is cos(angle), with the angle advancing at a constant rate.
+   Sampled every 5° and played linearly (an ease-in-out only approximates this, and made the cage lurch). */
 @keyframes meridian {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  50% {
-    transform: scaleX(-1);
-  }
+  0% { transform: scaleX(1.0000); }
+  1.389% { transform: scaleX(0.9962); }
+  2.778% { transform: scaleX(0.9848); }
+  4.167% { transform: scaleX(0.9659); }
+  5.556% { transform: scaleX(0.9397); }
+  6.944% { transform: scaleX(0.9063); }
+  8.333% { transform: scaleX(0.8660); }
+  9.722% { transform: scaleX(0.8192); }
+  11.111% { transform: scaleX(0.7660); }
+  12.500% { transform: scaleX(0.7071); }
+  13.889% { transform: scaleX(0.6428); }
+  15.278% { transform: scaleX(0.5736); }
+  16.667% { transform: scaleX(0.5000); }
+  18.056% { transform: scaleX(0.4226); }
+  19.444% { transform: scaleX(0.3420); }
+  20.833% { transform: scaleX(0.2588); }
+  22.222% { transform: scaleX(0.1736); }
+  23.611% { transform: scaleX(0.0872); }
+  25% { transform: scaleX(0.0000); }
+  26.389% { transform: scaleX(-0.0872); }
+  27.778% { transform: scaleX(-0.1736); }
+  29.167% { transform: scaleX(-0.2588); }
+  30.556% { transform: scaleX(-0.3420); }
+  31.944% { transform: scaleX(-0.4226); }
+  33.333% { transform: scaleX(-0.5000); }
+  34.722% { transform: scaleX(-0.5736); }
+  36.111% { transform: scaleX(-0.6428); }
+  37.500% { transform: scaleX(-0.7071); }
+  38.889% { transform: scaleX(-0.7660); }
+  40.278% { transform: scaleX(-0.8192); }
+  41.667% { transform: scaleX(-0.8660); }
+  43.056% { transform: scaleX(-0.9063); }
+  44.444% { transform: scaleX(-0.9397); }
+  45.833% { transform: scaleX(-0.9659); }
+  47.222% { transform: scaleX(-0.9848); }
+  48.611% { transform: scaleX(-0.9962); }
+  50% { transform: scaleX(-1.0000); }
+  51.389% { transform: scaleX(-0.9962); }
+  52.778% { transform: scaleX(-0.9848); }
+  54.167% { transform: scaleX(-0.9659); }
+  55.556% { transform: scaleX(-0.9397); }
+  56.944% { transform: scaleX(-0.9063); }
+  58.333% { transform: scaleX(-0.8660); }
+  59.722% { transform: scaleX(-0.8192); }
+  61.111% { transform: scaleX(-0.7660); }
+  62.500% { transform: scaleX(-0.7071); }
+  63.889% { transform: scaleX(-0.6428); }
+  65.278% { transform: scaleX(-0.5736); }
+  66.667% { transform: scaleX(-0.5000); }
+  68.056% { transform: scaleX(-0.4226); }
+  69.444% { transform: scaleX(-0.3420); }
+  70.833% { transform: scaleX(-0.2588); }
+  72.222% { transform: scaleX(-0.1736); }
+  73.611% { transform: scaleX(-0.0872); }
+  75% { transform: scaleX(0.0000); }
+  76.389% { transform: scaleX(0.0872); }
+  77.778% { transform: scaleX(0.1736); }
+  79.167% { transform: scaleX(0.2588); }
+  80.556% { transform: scaleX(0.3420); }
+  81.944% { transform: scaleX(0.4226); }
+  83.333% { transform: scaleX(0.5000); }
+  84.722% { transform: scaleX(0.5736); }
+  86.111% { transform: scaleX(0.6428); }
+  87.500% { transform: scaleX(0.7071); }
+  88.889% { transform: scaleX(0.7660); }
+  90.278% { transform: scaleX(0.8192); }
+  91.667% { transform: scaleX(0.8660); }
+  93.056% { transform: scaleX(0.9063); }
+  94.444% { transform: scaleX(0.9397); }
+  95.833% { transform: scaleX(0.9659); }
+  97.222% { transform: scaleX(0.9848); }
+  98.611% { transform: scaleX(0.9962); }
+  100% { transform: scaleX(1.0000); }
 }
 
 @keyframes float {
