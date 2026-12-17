@@ -3,8 +3,8 @@
 # nagyervin.eu itself only. The deploy never overwrites an existing .htaccess: on the server, this sits below
 # cPanel's PHP handler block (merged by hand).
 #
-# No custom 404 page here: this host ignores ErrorDocument inside <If>, and outside it, it would also replace
-# the 404 page of the subdomain in the nJDesktop folder.
+# No ErrorDocument here: this host ignores it inside <If>, and outside it, it would also replace the 404 page of
+# the sites in the folders below. Missing files are rewritten to 404.php instead, for this host only.
 <If "%{HTTP_HOST} =~ /^(www\.)?nagyervin\.eu$/i">
   <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
@@ -20,4 +20,10 @@
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^(www\.)?nagyervin\.eu$ [NC]
   RewriteRule ^blog\.html$ /articles.html [R=301,L]
+
+  # Missing files get the site's own not-found page; 404.php sends it with a 404 status.
+  RewriteCond %{HTTP_HOST} ^(www\.)?nagyervin\.eu$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /404.php [L]
 </IfModule>
