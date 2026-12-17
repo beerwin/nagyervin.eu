@@ -32,6 +32,9 @@ const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200
 const orbitBack = `M ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 + orbit.rx} 200`;
 const orbitFront = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 - orbit.rx} 200`;
 const tilt = 'rotate(-16 200 200)';
+// The cage's axis leans 27° to the right, like a globe on its stand. A turn within the picture plane keeps the
+// near and far halves where they are, so the layering around the ball still holds.
+const cageTilt = 'rotate(27 200 200)';
 ---
 
 <div class:list={['globe', className]} aria-hidden="true">
@@ -64,7 +67,7 @@ const tilt = 'rotate(-16 200 200)';
     </g>
 
     <!-- The far side of the cage, behind the ball. -->
-    <g class="globe-cage globe-cage-back" fill="none" stroke="#bcd6f5" stroke-width="2.5" stroke-linecap="round">
+    <g class="globe-cage globe-cage-back" transform={cageTilt} fill="none" stroke="#bcd6f5" stroke-width="2.5" stroke-linecap="round">
       {latitudes.map((l) => <path d={l.back}></path>)}
       {
         Array.from({ length: halfMeridians }, (_, i) => (
@@ -77,7 +80,7 @@ const tilt = 'rotate(-16 200 200)';
     <ellipse cx="160" cy="140" rx="58" ry="34" fill="#ffffff" opacity="0.18" transform="rotate(-30 160 140)"></ellipse>
 
     <!-- The near side of the cage, in front of the ball. -->
-    <g class="globe-cage" fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
+    <g class="globe-cage" transform={cageTilt} fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
       {latitudes.map((l) => <path d={l.front}></path>)}
       {
         Array.from({ length: halfMeridians }, (_, i) => (
