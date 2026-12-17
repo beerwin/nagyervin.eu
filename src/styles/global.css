@@ -502,35 +502,30 @@ blockquote {
   margin-bottom: 0.6rem !important;
 }
 
-.promo-head {
+/* The logo sits on the page colour of getaicms.com, as it does there: its navy outline and shadow
+   need a light ground. */
+.promo-card .promo-title {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.45rem;
+  margin: 0.15rem 0 0.7rem;
+  line-height: 0;
 }
 
-.promo-icon {
-  width: 2.25rem;
-  height: auto;
+/* The plate and the hover motion are on the image: a transform on the link would make it the box the
+   card-wide click area below is placed in. */
+.promo-logo {
+  display: block;
+  box-sizing: content-box;
+  width: auto;
+  height: 1.6rem;
+  padding: 0.4rem 0.6rem 0.45rem 0.5rem;
   border-radius: 0.55rem;
-  box-shadow: 0 6px 16px -6px rgb(36 76 235 / 0.8);
+  background: #fafcff;
+  box-shadow: 0 6px 16px -8px rgb(36 76 235 / 0.7);
   transition: transform 0.4s var(--ease-out);
 }
 
-.promo-card:hover .promo-icon {
-  transform: rotate(-8deg) scale(1.06);
-}
-
-.promo-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.promo-title a {
-  color: #ffffff;
-  text-decoration: none;
+.promo-card:hover .promo-logo {
+  transform: translateY(-1px) scale(1.03);
 }
 
 /* The title link covers the card, so the whole card is clickable. */

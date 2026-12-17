@@ -5,18 +5,16 @@
  * Wording about the product is taken from getaicms.com.
  */
 import { Image } from 'astro:assets';
-import icon from '../assets/aicms-icon.png';
+// The logo as getaicms.com draws it in its header (captured from the live site, not redrawn).
+import logo from '../assets/aicms-logo.png';
 ---
 
 <div class="promo">
   <div class="promo-card">
     <p class="promo-kicker">Look what we've built</p>
-    <div class="promo-head">
-      <Image src={icon} alt="" width={40} densities={[1, 2]} class="promo-icon" />
-      <p class="promo-title">
-        <a href="https://getaicms.com">aicms</a>
-      </p>
-    </div>
+    <p class="promo-title">
+      <a href="https://getaicms.com"><Image src={logo} alt="aicms" height={30} densities={[1, 2]} class="promo-logo" /></a>
+    </p>
     <p class="promo-text">
       Our product at Lynx Solutions: your business website, which you change just by asking.
     </p>
