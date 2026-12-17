@@ -1,0 +1,5 @@
+# Everything in /_astro/ has a content hash in its name, so it can be cached forever.
+# Kept in this folder (rather than an <If> in the root .htaccess) so it can only ever apply here.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
