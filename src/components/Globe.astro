@@ -40,6 +40,25 @@ const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200
 const orbitBack = `M ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 + orbit.rx} 200`;
 const orbitFront = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 0 1 ${200 - orbit.rx} 200`;
 const tilt = 'rotate(-16 200 200)';
+// The satellite goes round its (circular) orbit at a steady speed, so seen at this slant it slows down at the two
+// turns and speeds up along the long sides. animateMotion measures progress along the drawn ellipse, so each
+// keyPoint is the share of the ellipse's length covered after an equal step of angle. It is also a little
+// larger in front of the globe and smaller behind.
+const satSteps = 72;
+const satAngles = Array.from({ length: satSteps + 1 }, (_, k) => (2 * Math.PI * k) / satSteps);
+const satLengths = satAngles.map(() => 0);
+for (let k = 1; k <= satSteps; k++) {
+  let len = 0;
+  for (let j = 0; j < 40; j++) {
+    const t = satAngles[k - 1] + ((j + 0.5) / 40) * (satAngles[k] - satAngles[k - 1]);
+    len += Math.hypot(orbit.rx * Math.sin(t), orbit.ry * Math.cos(t)) * ((satAngles[k] - satAngles[k - 1]) / 40);
+  }
+  satLengths[k] = satLengths[k - 1] + len;
+}
+const satTotal = satLengths[satSteps];
+const satKeyTimes = satAngles.map((_, k) => (k / satSteps).toFixed(4)).join(';');
+const satKeyPoints = satLengths.map((l, k) => (k === satSteps ? '1' : (l / satTotal).toFixed(4))).join(';');
+const satRadius = satAngles.map((t) => (6.6 + 1.4 * Math.sin(t)).toFixed(2)).join(';');
 // The cage's axis leans 27° to the right, like a globe on its stand. A turn within the picture plane keeps the
 // near and far halves where they are, so the layering around the ball still holds.
 const cageTilt = 'rotate(27 200 200)';
@@ -71,9 +90,20 @@ const cageTilt = 'rotate(27 200 200)';
   </svg>
 
   <svg viewBox="0 0 400 400" focusable="false">
+    <defs>
+      <!-- A small yellow ball under the same light: bright at the upper right, dark at the lower left
+           (the counter-rotation undoes the orbit's tilt). -->
+      <radialGradient id="globe-sat" cx="0.66" cy="0.3" r="0.8" gradientTransform="rotate(16 0.5 0.5)">
+        <stop offset="0" stop-color="#fff6d8"></stop>
+        <stop offset="0.3" stop-color="#ffd166"></stop>
+        <stop offset="0.75" stop-color="#b8860b"></stop>
+        <stop offset="1" stop-color="#3d2a00"></stop>
+      </radialGradient>
+    </defs>
     <g transform={tilt} class="globe-satellite">
-      <circle r="7" fill="#ffd166">
-        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath}></animateMotion>
+      <circle r="7" fill="url(#globe-sat)">
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath} calcMode="linear" keyTimes={satKeyTimes} keyPoints={satKeyPoints}></animateMotion>
+        <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
       </circle>
     </g>
   </svg>
@@ -151,8 +181,9 @@ const cageTilt = 'rotate(27 200 200)';
       <path d={orbitFront}></path>
     </g>
     <g transform={tilt} class="globe-satellite">
-      <circle r="7" fill="#ffd166">
-        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath}></animateMotion>
+      <circle r="7" fill="url(#globe-sat)">
+        <animateMotion dur="9s" repeatCount="indefinite" path={orbitPath} calcMode="linear" keyTimes={satKeyTimes} keyPoints={satKeyPoints}></animateMotion>
+        <animate attributeName="r" dur="9s" repeatCount="indefinite" keyTimes={satKeyTimes} values={satRadius}></animate>
         <animate attributeName="opacity" values="1;0" keyTimes="0;0.5" calcMode="discrete" dur="9s" repeatCount="indefinite"></animate>
       </circle>
     </g>
