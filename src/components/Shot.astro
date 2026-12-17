@@ -1,0 +1,25 @@
+---
+/**
+ * A screenshot in an article or project page: sized for the text column, with its caption, and linked to the
+ * picture at full size.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
+}
+
+const { src, alt, caption } = Astro.props;
+const widths = [480, 800, 1200, 1600].filter((w) => w <= src.width);
+if (!widths.includes(src.width) && src.width < 1600) widths.push(src.width);
+---
+
+<figure class="shot reveal">
+  <a href={src.src} aria-label={`${alt} (full size)`}>
+    <Image src={src} alt={alt} widths={widths} sizes="(min-width: 56.3rem) 52rem, 100vw" />
+  </a>
+  <figcaption>{caption}</figcaption>
+</figure>

@@ -1,6 +1,14 @@
 ---
-// "Building a harness for local models on a 2015 workstation", written 17 December 2026.
-// The two figures of the original are drawn here in HTML, so they reflow on small screens.
+// "Building Hotseat, a harness for local models on a 2015 workstation", written 17 December 2026.
+// The two figures of the original are drawn here in HTML, so they reflow on small screens; the screenshots
+// are the original's, each linked to its full size.
+import Shot from '../components/Shot.astro';
+import runnerDownload from '../assets/hotseat/runner-download.png';
+import clientCoding from '../assets/hotseat/client-coding.png';
+import optionsTabs from '../assets/hotseat/options-tabs.png';
+import systemPrompts from '../assets/hotseat/system-prompts.png';
+import sdxlInChat from '../assets/hotseat/sdxl-in-chat.png';
+import guidance from '../assets/hotseat/sd-turbo-guidance.jpg';
 const speeds = [
   { model: 'Router, Qwen3.5 2B', runner: 'ik_llama.cpp, CPU', lo: 35, hi: 35, main: false },
   { model: 'Qwen3-Coder 30B-A3B', runner: 'ik_llama.cpp, CPU', lo: 17.7, hi: 19.5, main: true },
@@ -15,9 +23,13 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
 <section>
   <h2 id="why-a-harness" class="reveal">Why a harness, as there are plenty already</h2>
   <p>
-    In nine days I built a harness that lets a decade-old workstation run seven local language models and two image models
-    behind one address. It picks the right model for each request, loads it, and forwards the request; tools that speak the
-    OpenAI or Anthropic API, including Claude Code, can use it as if it were a cloud service.
+    In nine days I built Hotseat, a harness that lets a decade-old workstation run seven local language models and two
+    image models behind one address. It picks the right model for each request, loads it, and forwards the request; tools
+    that speak the OpenAI or Anthropic API, including Claude Code, can use it as if it were a cloud service.
+  </p>
+  <p>
+    The code is on GitHub at <a href="https://github.com/beerwin/hotseat">beerwin/hotseat</a>, under the MIT license, with
+    setup steps for Windows, Linux and macOS.
   </p>
   <p>
     I didn’t want a chat app on top of one model. I wanted the machine to decide: code questions to a coding model, pictures
@@ -66,13 +78,13 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
   <h2 id="compared" class="reveal">Compared with Ollama and LM Studio</h2>
   <p>
     Ollama and LM Studio are the polished, popular way to run local models, and both now cover more of this ground than they
-    did a year ago. The difference is who decides: they serve the model you name, on the engine they ship, while this
-    harness chooses the model and lets each model run on the build that measured fastest on this machine.
+    did a year ago. The difference is who decides: they serve the model you name, on the engine they ship, while Hotseat
+    chooses the model and lets each model run on the build that measured fastest on this machine.
   </p>
   <div class="table-wrap reveal">
     <table>
       <thead>
-        <tr><th><span class="sr-only">Topic</span></th><th>This harness</th><th>Ollama</th><th>LM Studio</th></tr>
+        <tr><th><span class="sr-only">Topic</span></th><th>Hotseat</th><th>Ollama</th><th>LM Studio</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -116,8 +128,7 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
   </div>
   <p>
     Where they win: one-click installs, a model library to browse, and far more users finding the bugs. LM Studio’s new
-    per-model engine choice also covers part of what this harness’s runners do. Where this harness wins is a machine like
-    mine, whose fastest setup differs model by model and only a benchmark can tell.
+    per-model engine choice also covers part of what Hotseat’s runners do. Where Hotseat wins is a machine like mine, whose fastest setup differs model by model and only a benchmark can tell.
   </p>
   <p class="sources">
     As checked on 17 December 2026: <a href="https://ollama.com/blog/claude">Ollama and Claude Code</a>,
@@ -186,13 +197,13 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
   <figure class="figure arch reveal">
     <p class="figure-title">One address in front, the right model behind it</p>
     <ul class="arch-row arch-clients" aria-label="Clients">
-      <li class="arch-box"><strong>Desktop client</strong><span>harness gui, PySide6</span></li>
+      <li class="arch-box"><strong>Desktop client</strong><span>hotseat gui, PySide6</span></li>
       <li class="arch-box"><strong>Claude Code</strong><span>Anthropic API</span></li>
       <li class="arch-box"><strong>Other tools</strong><span>OpenAI-compatible API</span></li>
     </ul>
     <div class="arch-flow" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="arch-proxy">
-      <p class="arch-proxy-name">Harness proxy on :8642 (FastAPI)</p>
+      <p class="arch-proxy-name">Hotseat proxy on :8642 (FastAPI)</p>
       <div class="arch-pair">
         <div class="arch-box main">
           <strong>Router</strong><span>rules first, then a Qwen3.5-2B classifier picks the model for each request</span>
@@ -218,7 +229,7 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
         <strong>Image runner</strong><span>stable-diffusion.cpp, Vulkan or CPU</span><span>SD-Turbo, SDXL 1.0</span>
       </li>
     </ul>
-    <figcaption>Harness architecture: 3 kinds of client, 1 proxy, 4 runners</figcaption>
+    <figcaption>Hotseat architecture · 3 kinds of client, 1 proxy, 4 runners</figcaption>
   </figure>
 
   <p>
@@ -227,7 +238,7 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
     should take this. The model manager then loads that model in a llama-server process and forwards the request.
   </p>
   <p>
-    Only one main model is loaded at a time. Before a swap the harness saves the outgoing model’s prompt cache to disk, so
+    Only one main model is loaded at a time. Before a swap Hotseat saves the outgoing model’s prompt cache to disk, so
     coming back to a long conversation doesn’t mean reading it all again; an idle model is unloaded after a while, and the
     router stays.
   </p>
@@ -236,15 +247,25 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
     cheap to benchmark builds against each other and keep the winner: on this box a CPU-only ik_llama.cpp build beats the
     GPU builds for the 30–35B models, while the small models and the audio model run on the GPU.
   </p>
+  <Shot
+    src={runnerDownload}
+    alt="The Download or build dialog with llama.cpp release b13171 and the win-cuda-12.4-x64 build picked"
+    caption="Download or build… looks up the project’s latest official release, lists the builds for this system, and names the runner after the build."
+  />
 </section>
 
 <section>
   <h2 id="desktop-client" class="reveal">The desktop client: a chat about a folder</h2>
   <p>
-    The client (<code>harness gui</code>) is a PySide6 window around one project folder: a file tree on the left, the chat in
-    the middle, opened files on the right. It starts the harness if none is running, and stops a harness it started when it
-    closes, so the models’ caches get saved.
+    The client (<code>hotseat gui</code>) is a PySide6 window around one project folder: a file tree on the left, the chat in
+    the middle, opened files on the right. It starts Hotseat if none is running, and stops one it started when it closes, so
+    the models’ caches get saved.
   </p>
+  <Shot
+    src={clientCoding}
+    alt="The desktop client after a coding task: Qwen3-Coder edited calc.py, ran it, and checked its own answer"
+    caption="The client in WSL, from a build before the rename: the coding model added a function to calc.py, ran it, and checked that its summary matched what it did."
+  />
   <ul class="point-list">
     <li>
       <strong>An agent, not just a chat.</strong> The model reads, searches and edits files in the open folder. Each write can
@@ -273,16 +294,53 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
 </section>
 
 <section>
+  <h2 id="settings" class="reveal">Settings in one window</h2>
+  <p>
+    Everything above can be set up without touching a file. The Options window has nine tabs: Hotseat, Models, Runners,
+    Image generators and System prompts edit the proxy’s settings, and Client, Tools, MCP and Skills set up the desktop
+    client. The window alone is about 3,000 lines of the client’s code.
+  </p>
+  <p>
+    It edits the YAML files in place rather than rewriting them, so comments and layout survive a save. A setting that
+    differs per operating system shows this system’s value only. Fields that hold lists, like a runner’s arguments, open an
+    editor with one value per row. Before saving, the window checks everything and lists what to fix. The Models tab adds a
+    model from Hugging Face and downloads it with a progress bar; the Runners tab downloads official builds or builds one
+    from source.
+  </p>
+  <Shot
+    src={optionsTabs}
+    alt="Two tabs of the Options window: server and file settings, and the image runners and image models"
+    caption="The Harness tab (now Hotseat) and the Image generators tab, from before the rename."
+  />
+  <p>
+    System prompts are the newest tab: one default prompt, plus a prompt per model that replaces it. Hotseat adds the prompt
+    to every chat request from any client, the desktop window, Claude Code or anything else, after the caller’s own system
+    prompt. The router gets none. The file is read again when it changes, so an edit applies to the next request, and each
+    answer carries a header saying which prompt was used.
+  </p>
+  <Shot
+    src={systemPrompts}
+    alt="The System prompts tab: a default prompt and a list of models, the coding model with its own prompt"
+    caption="A default prompt for every model, and the coding model with its own."
+  />
+</section>
+
+<section>
   <h2 id="pictures" class="reveal">Pictures too: stable-diffusion.cpp</h2>
   <p>
     Image generation uses the official Vulkan and CPU builds of stable-diffusion.cpp, the image-model sibling of llama.cpp.
-    Each picture is one run of its <code>sd-cli</code> program; while it runs, the harness unloads the main language model to
-    free the GPU and holds new requests until the picture is done.
+    Each picture is one run of its <code>sd-cli</code> program; while it runs, Hotseat unloads the main language model to free
+    the GPU and holds new requests until the picture is done.
   </p>
   <p>
     Two models are set up. SD-Turbo makes a 512×512 picture in 4 steps; SDXL 1.0 makes 1024×1024 pictures in 20 steps and
     looks far better, at about ten minutes a picture on this GPU.
   </p>
+  <Shot
+    src={sdxlInChat}
+    alt="An SDXL picture of spaceships in a hangar, shown in the chat with its seed and a Save to link"
+    caption="An SDXL picture in the chat: its seed, the runner that made it, 638.8 seconds, and the Save to… link."
+  />
   <p>A few things I learned on the way:</p>
   <ul class="point-list">
     <li>
@@ -303,6 +361,11 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
       CPU build alike. The client fills in the seed each picture used, so one more send repeats it.
     </li>
   </ul>
+  <Shot
+    src={guidance}
+    alt="The same SD-Turbo fox at guidance 1, 1.5, 2, 3 and 5, and at guidance 2 with trees to avoid"
+    caption="One prompt and seed on SD-Turbo at guidance 1 to 5; the last picture adds “trees” as a negative prompt."
+  />
 </section>
 
 <section>
@@ -361,11 +424,11 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
     </li>
     <li>
       <strong>Watch for silent streams.</strong> llama-server sends nothing until it has read the whole prompt, so Claude Code
-      gave up after six minutes and started over. Keep-alive pings from the harness fixed it.
+      gave up after six minutes and started over. Keep-alive pings from Hotseat fixed it.
     </li>
     <li>
       <strong>Cache the prompt prefix.</strong> A first Claude Code turn on the coding model took 7.5 minutes; the same turn
-      with a cached prefix took 57 seconds. The harness saves each model’s cache to disk when it swaps models out.
+      with a cached prefix took 57 seconds. Hotseat saves each model’s cache to disk when it swaps models out.
     </li>
     <li>
       <strong>Official builds first.</strong> Runners are downloaded release builds where a project publishes them for the
@@ -380,5 +443,9 @@ const fmt = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s
   <p>
     Next on the list: clean and repaste the GPU, then rerun the GPU benchmarks on a cool card; and give SDXL shorter,
     front-loaded prompts.
+  </p>
+  <p>
+    To try it on your own machine, start with the README at
+    <a href="https://github.com/beerwin/hotseat">github.com/beerwin/hotseat</a>.
   </p>
 </section>

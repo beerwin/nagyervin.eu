@@ -20,11 +20,11 @@ export interface Article {
 const articles: Article[] = [
   {
     slug: 'local-model-harness',
-    title: 'Building a harness for local models on a 2015 workstation',
+    title: 'Building Hotseat, a harness for local models on a 2015 workstation',
     kind: 'Build log',
     date: new Date('2026-12-17'),
     description:
-      'In nine days I built a harness that lets a decade-old workstation run seven local language models and two image models behind one address.',
+      'In nine days I built Hotseat, a harness that lets a decade-old workstation run seven local language models and two image models behind one address.',
     facts: ['Python · FastAPI · PySide6', 'llama.cpp · ik_llama.cpp · stable-diffusion.cpp', 'Windows 10 and WSL'],
     highlight: { value: '7 + 2', label: 'language and image models behind one address' },
     sections: [
@@ -33,6 +33,7 @@ const articles: Article[] = [
       { label: 'The machine', id: 'the-machine' },
       { label: 'The routing proxy', id: 'the-core' },
       { label: 'The desktop client', id: 'desktop-client' },
+      { label: 'Settings', id: 'settings' },
       { label: 'Pictures', id: 'pictures' },
       { label: 'How fast it is', id: 'how-fast' },
       { label: 'Lessons', id: 'lessons' },
