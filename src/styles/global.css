@@ -19,6 +19,9 @@
   --spark: #ffd166;
   --spark-ink: #2b2100;
   --code-bg: #f1f4f8;
+  /* Every other page section sits on a tinted band, edged with a hairline. */
+  --band: #edf2f8;
+  --band-edge: #dbe3ee;
   --warn-bg: #fdecea;
   --warn-ink: #9f2318;
   --good-bg: #e3f5ea;
@@ -58,6 +61,8 @@
   --accent-ink: #0b1a2c;
   --accent-soft: #1a2f4d;
   --code-bg: #171a1e;
+  --band: #18191d;
+  --band-edge: #2c3138;
   --warn-bg: #4a201c;
   --warn-ink: #ffb8ad;
   --good-bg: #173a27;
@@ -256,6 +261,8 @@ blockquote {
   position: relative;
   z-index: 1;
   min-width: 0;
+  /* The section bands reach past the pane's edges; this trims them to it. */
+  overflow-x: clip;
 }
 
 .content {
@@ -263,8 +270,29 @@ blockquote {
   padding-top: clamp(2.5rem, 2rem + 2vw, 4rem);
 }
 
-.content > section {
-  margin-bottom: clamp(4rem, 3rem + 3vw, 6rem);
+/* Sections are spaced by their own padding, so every other one can sit on a band that touches its neighbours. */
+.content > section,
+.prose > section {
+  margin: 0;
+  padding-block: clamp(3rem, 2.25rem + 3vw, 5rem);
+}
+
+.content > section:first-child,
+.prose > section:first-child {
+  padding-top: 0;
+}
+
+/* The band runs the full width of the pane (border-image paints outside the box without moving anything),
+   with a hairline at the top and bottom. */
+.content > section:nth-of-type(even),
+.prose > section:nth-of-type(even) {
+  border-image: linear-gradient(
+      var(--band-edge) 1px,
+      var(--band) 1px,
+      var(--band) calc(100% - 1px),
+      var(--band-edge) calc(100% - 1px)
+    )
+    fill 0 / 0 / 0 100vmax;
 }
 
 .content :where(p, blockquote, .checklist, .more-link) {
@@ -2180,10 +2208,6 @@ h3.subhead {
    ========================================================================== */
 .prose {
   max-width: 52rem;
-}
-
-.prose > section {
-  margin-bottom: clamp(3rem, 2.5rem + 2vw, 4.5rem);
 }
 
 .prose h2 {
