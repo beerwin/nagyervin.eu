@@ -660,7 +660,7 @@ blockquote {
     var(--mm-small) var(--mm-small),
     var(--mm-small) var(--mm-small);
   mask-image: radial-gradient(100% 110% at 70% 40%, #000 35%, transparent 90%);
-  animation: grid-drift 60s linear infinite;
+  animation: grid-drift 30s linear infinite;
 }
 
 /* A slow glow that breathes behind the visual. */
@@ -1961,7 +1961,7 @@ h3.subhead {
     var(--mm-small) var(--mm-small),
     var(--mm-small) var(--mm-small);
   mask-image: radial-gradient(100% 120% at 85% 0%, #000 25%, transparent 85%);
-  animation: grid-drift 60s linear infinite;
+  animation: grid-drift 30s linear infinite;
 }
 
 .article-value {
