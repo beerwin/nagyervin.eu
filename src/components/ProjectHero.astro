@@ -2,6 +2,7 @@
 import type { Project } from '../data/projects';
 import { formatDate, getLatestRelease, isoDate } from '../data/releases';
 import Icon, { type IconName } from './Icon.astro';
+import MmGrid from './MmGrid.astro';
 
 interface Props {
   project: Project;
@@ -15,6 +16,7 @@ const linkIcons: Record<string, IconName> = { 'Live demo': 'play', Documentation
 ---
 
 <header class:list={['hero', 'project-hero', { 'has-overlap': overlap }]}>
+  <MmGrid />
   <div class="hero-grid">
     <div class="hero-text">
       <p class="badges rise" style="--i:0">

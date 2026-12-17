@@ -77,6 +77,20 @@ const ogImage = new URL('/og.png', Astro.site);
       </main>
     </div>
 
+    <!-- Decorative loops (heroes, globe, diagrams, card visuals) pause while off screen, to spare the GPU. -->
+    <script is:inline>
+      (() => {
+        if (!('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            e.target.classList.toggle('offscreen', !e.isIntersecting);
+            e.target.querySelectorAll('svg').forEach((svg) => (e.isIntersecting ? svg.unpauseAnimations?.() : svg.pauseAnimations?.()));
+          }
+        });
+        document.querySelectorAll('.hero, .showcase-card, .arch').forEach((el) => io.observe(el));
+      })();
+    </script>
+
     <!-- Scroll reveals and counters. Without JS, or with reduced motion, everything is simply shown. -->
     <script is:inline>
       (() => {

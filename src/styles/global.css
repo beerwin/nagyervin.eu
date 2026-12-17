@@ -405,12 +405,6 @@ blockquote {
 }
 
 /* ---------- aicms card, under the navigation ---------- */
-@property --promo-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .promo {
   padding: 1.75rem 1.5rem 0 1.5rem;
 }
@@ -420,44 +414,52 @@ blockquote {
   isolation: isolate;
   padding: 1rem 1.1rem 0.9rem;
   border-radius: 0.9rem;
-  background: rgb(255 255 255 / 0.05);
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--side-muted);
-  transition:
-    transform 0.3s var(--ease-out),
-    background-color 0.3s;
+  transition: transform 0.3s var(--ease-out);
 }
 
-/* A thin gradient border in aicms blue and the site's yellow, turning slowly. */
+/* A thin gradient border in aicms blue and the site's yellow, turning slowly: a gradient square larger than
+   the card turns behind it (a GPU transform, no repaint), and the card's fill covers all but a 1px edge. */
 .promo-card::before {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--promo-angle), #244ceb, #5aa8ff, var(--spark), #244ceb 70%, #244ceb);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+  z-index: -2;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1;
+  margin: -85% 0 0 -85%;
+  background: conic-gradient(#244ceb, #5aa8ff, var(--spark), #244ceb 70%, #244ceb);
+  will-change: transform;
   animation: promo-spin 10s linear infinite;
+}
+
+.promo-card::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: calc(0.9rem - 1px);
+  background: color-mix(in srgb, var(--side-bg), #ffffff 5%);
+  transition: background-color 0.3s;
 }
 
 @keyframes promo-spin {
   to {
-    --promo-angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 
 .promo-card:hover {
   transform: translateY(-2px);
-  background: rgb(255 255 255 / 0.08);
+}
+
+.promo-card:hover::after {
+  background: color-mix(in srgb, var(--side-bg), #ffffff 8%);
 }
 
 .promo-card p {
@@ -643,12 +645,20 @@ blockquote {
   color: #e8f1ff;
 }
 
-/* Millimetre paper drifting slowly behind the content. */
-.hero::before {
-  content: '';
+/* Millimetre paper drifting slowly behind the content (see MmGrid.astro). The wrapper holds the fade-out and
+   stays still; the sheet inside is one grid cell larger and slides on the GPU, so nothing is repainted. */
+.mm-grid {
   position: absolute;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(100% 110% at 70% 40%, #000 35%, transparent 90%);
+}
+
+.mm-grid-paper {
+  position: absolute;
+  inset: calc(-1 * var(--mm-big)) 0 0 calc(-1 * var(--mm-big));
   background-image:
     linear-gradient(var(--mm-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--mm-major) 1px, transparent 1px),
@@ -659,7 +669,7 @@ blockquote {
     var(--mm-big) var(--mm-big),
     var(--mm-small) var(--mm-small),
     var(--mm-small) var(--mm-small);
-  mask-image: radial-gradient(100% 110% at 70% 40%, #000 35%, transparent 90%);
+  will-change: transform;
   animation: grid-drift 30s linear infinite;
 }
 
@@ -680,7 +690,7 @@ blockquote {
 /* One major cell per cycle, so the loop is seamless. */
 @keyframes grid-drift {
   to {
-    background-position: var(--mm-big) var(--mm-big);
+    transform: translate(var(--mm-big), var(--mm-big));
   }
 }
 
@@ -786,24 +796,15 @@ blockquote {
   width: min(100%, 28rem);
 }
 
+/* Its own clipped layer (the glow and orbit fit inside), so redrawing the turning cage repaints only the globe. */
 .globe svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  overflow: hidden;
+  contain: paint;
+  will-change: transform;
   animation: float 7s ease-in-out infinite;
-}
-
-.globe-meridian {
-  transform-box: view-box;
-  transform-origin: 200px 200px;
-  animation-name: meridian, meridian-front;
-  animation-timing-function: linear, step-end;
-  animation-iteration-count: infinite;
-}
-
-.globe-meridian.is-back {
-  animation-name: meridian, meridian-back;
 }
 
 /* The far side shows only around the ball, and a little dimmer. */
@@ -811,112 +812,7 @@ blockquote {
   opacity: 0.55;
 }
 
-@keyframes meridian-front {
-  0% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
 
-/* Behind the ball a meridian dims gradually, back to full at the rim, where it swaps with its near-side copy. */
-@keyframes meridian-back {
-  0% {
-    opacity: 0;
-    animation-timing-function: step-end;
-  }
-  50% {
-    opacity: 1;
-    animation-timing-function: ease-in-out;
-  }
-  75% {
-    opacity: 0.5;
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-/* A steady turn seen from the side: the width is cos(angle), with the angle advancing at a constant rate.
-   Sampled every 5° and played linearly (an ease-in-out only approximates this, and made the cage lurch). */
-@keyframes meridian {
-  0% { transform: scaleX(1.0000); }
-  1.389% { transform: scaleX(0.9962); }
-  2.778% { transform: scaleX(0.9848); }
-  4.167% { transform: scaleX(0.9659); }
-  5.556% { transform: scaleX(0.9397); }
-  6.944% { transform: scaleX(0.9063); }
-  8.333% { transform: scaleX(0.8660); }
-  9.722% { transform: scaleX(0.8192); }
-  11.111% { transform: scaleX(0.7660); }
-  12.500% { transform: scaleX(0.7071); }
-  13.889% { transform: scaleX(0.6428); }
-  15.278% { transform: scaleX(0.5736); }
-  16.667% { transform: scaleX(0.5000); }
-  18.056% { transform: scaleX(0.4226); }
-  19.444% { transform: scaleX(0.3420); }
-  20.833% { transform: scaleX(0.2588); }
-  22.222% { transform: scaleX(0.1736); }
-  23.611% { transform: scaleX(0.0872); }
-  25% { transform: scaleX(0.0000); }
-  26.389% { transform: scaleX(-0.0872); }
-  27.778% { transform: scaleX(-0.1736); }
-  29.167% { transform: scaleX(-0.2588); }
-  30.556% { transform: scaleX(-0.3420); }
-  31.944% { transform: scaleX(-0.4226); }
-  33.333% { transform: scaleX(-0.5000); }
-  34.722% { transform: scaleX(-0.5736); }
-  36.111% { transform: scaleX(-0.6428); }
-  37.500% { transform: scaleX(-0.7071); }
-  38.889% { transform: scaleX(-0.7660); }
-  40.278% { transform: scaleX(-0.8192); }
-  41.667% { transform: scaleX(-0.8660); }
-  43.056% { transform: scaleX(-0.9063); }
-  44.444% { transform: scaleX(-0.9397); }
-  45.833% { transform: scaleX(-0.9659); }
-  47.222% { transform: scaleX(-0.9848); }
-  48.611% { transform: scaleX(-0.9962); }
-  50% { transform: scaleX(-1.0000); }
-  51.389% { transform: scaleX(-0.9962); }
-  52.778% { transform: scaleX(-0.9848); }
-  54.167% { transform: scaleX(-0.9659); }
-  55.556% { transform: scaleX(-0.9397); }
-  56.944% { transform: scaleX(-0.9063); }
-  58.333% { transform: scaleX(-0.8660); }
-  59.722% { transform: scaleX(-0.8192); }
-  61.111% { transform: scaleX(-0.7660); }
-  62.500% { transform: scaleX(-0.7071); }
-  63.889% { transform: scaleX(-0.6428); }
-  65.278% { transform: scaleX(-0.5736); }
-  66.667% { transform: scaleX(-0.5000); }
-  68.056% { transform: scaleX(-0.4226); }
-  69.444% { transform: scaleX(-0.3420); }
-  70.833% { transform: scaleX(-0.2588); }
-  72.222% { transform: scaleX(-0.1736); }
-  73.611% { transform: scaleX(-0.0872); }
-  75% { transform: scaleX(0.0000); }
-  76.389% { transform: scaleX(0.0872); }
-  77.778% { transform: scaleX(0.1736); }
-  79.167% { transform: scaleX(0.2588); }
-  80.556% { transform: scaleX(0.3420); }
-  81.944% { transform: scaleX(0.4226); }
-  83.333% { transform: scaleX(0.5000); }
-  84.722% { transform: scaleX(0.5736); }
-  86.111% { transform: scaleX(0.6428); }
-  87.500% { transform: scaleX(0.7071); }
-  88.889% { transform: scaleX(0.7660); }
-  90.278% { transform: scaleX(0.8192); }
-  91.667% { transform: scaleX(0.8660); }
-  93.056% { transform: scaleX(0.9063); }
-  94.444% { transform: scaleX(0.9397); }
-  95.833% { transform: scaleX(0.9659); }
-  97.222% { transform: scaleX(0.9848); }
-  98.611% { transform: scaleX(0.9962); }
-  100% { transform: scaleX(1.0000); }
-}
 
 @keyframes float {
   50% {
@@ -1590,13 +1486,16 @@ h3.subhead {
   margin: 0;
   width: 100%;
   max-width: 40rem;
+  contain: paint;
 }
 
+/* Its own layer: the diagram redraws every frame, and on the page's layer that redrew the whole page. */
 .chunkflow svg {
   display: block;
   width: 100%;
   height: auto;
   font-family: var(--font-display);
+  will-change: transform;
 }
 
 .cf-paper {
@@ -1951,10 +1850,9 @@ h3.subhead {
     scroll-behavior: auto;
   }
 
-  .hero::before,
+  .mm-grid-paper,
   .hero::after,
   .globe svg,
-  .globe-meridian,
   .cf-track,
   .release:first-child::after {
     animation-play-state: paused;
@@ -1965,8 +1863,7 @@ h3.subhead {
   }
 
   .promo-card::before,
-  .article-visual::before,
-  .arch-flow span {
+  .arch-flow span::before {
     animation-play-state: paused;
   }
 
@@ -2051,23 +1948,8 @@ h3.subhead {
   color: #ffffff;
 }
 
-.article-visual::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(var(--mm-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mm-major) 1px, transparent 1px),
-    linear-gradient(var(--mm-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mm-minor) 1px, transparent 1px);
-  background-size:
-    var(--mm-big) var(--mm-big),
-    var(--mm-big) var(--mm-big),
-    var(--mm-small) var(--mm-small),
-    var(--mm-small) var(--mm-small);
+.article-visual .mm-grid {
   mask-image: radial-gradient(100% 120% at 85% 0%, #000 25%, transparent 85%);
-  animation: grid-drift 30s linear infinite;
 }
 
 .article-value {
@@ -2673,10 +2555,20 @@ h3.subhead {
   height: 2.25rem;
 }
 
+/* The dashes sit on a strip one dash taller than the line and slide with a transform (no repaint);
+   the line clips the extra length but leaves room on the sides for the arrowhead. */
 .arch-flow span {
   position: relative;
   width: 2px;
+  clip-path: inset(0 -6px);
+}
+
+.arch-flow span::before {
+  content: '';
+  position: absolute;
+  inset: -10px 0 0;
   background: linear-gradient(var(--accent) 50%, transparent 50%) 0 0 / 2px 10px repeat-y;
+  will-change: transform;
   animation: flow-down 0.9s linear infinite;
 }
 
@@ -2692,7 +2584,7 @@ h3.subhead {
 
 @keyframes flow-down {
   to {
-    background-position: 0 10px;
+    transform: translateY(10px);
   }
 }
 
@@ -2900,4 +2792,14 @@ h3.subhead {
   .glossary dd {
     margin-bottom: 0.7rem;
   }
+}
+
+/* Decorative loops stop while their section is off screen (set by the script in Base.astro). */
+.offscreen,
+.offscreen::before,
+.offscreen::after,
+.offscreen *,
+.offscreen *::before,
+.offscreen *::after {
+  animation-play-state: paused !important;
 }

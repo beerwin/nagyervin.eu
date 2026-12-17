@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import MmGrid from '../components/MmGrid.astro';
 import { articlePath, getArticles, readingMinutes, type Article } from '../data/articles';
 import { formatDate, isoDate } from '../data/releases';
 
@@ -30,6 +31,7 @@ const older = all[index + 1];
   published={article.date}
 >
   <header slot="hero" class="hero page-hero article-hero">
+    <MmGrid />
     <div class="hero-text">
       <p class="badges rise" style="--i:0">
         <a class="badge" href="/articles.html">{article.kind}</a>

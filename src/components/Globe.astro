@@ -21,11 +21,20 @@ const latitudes = [-0.72, -0.38, 0, 0.38, 0.72].map((f) => {
     front: `M ${200 + rx} ${cy} A ${rx} ${ry} 0 0 1 ${200 - rx} ${cy}`,
   };
 });
-// A half meridian, pole to pole on the right. Turning it is a scaleX between 1 and -1; it is on the near side
-// during the first half of each cycle and on the far side during the second, so each one is drawn twice (once
-// behind the ball, once in front) and the CSS shows the right copy. They swap at the rim, outside the ball.
-const halfMeridian = `M 200 ${200 - R} A ${R} ${R} 0 0 1 200 ${200 + R}`;
-const meridianStyle = (i: number) => `animation-delay: -${(i / halfMeridians) * period}s; animation-duration: ${period}s`;
+// A half meridian runs pole to pole; turned by angle a, it bulges sideways by R·cos(a) and is on the near side
+// while sin(a) > 0. Each is drawn twice, behind and in front of the ball, and only the right copy shows; they
+// swap at the rim, outside the ball. The script below redraws the shapes as the cage turns; this is the
+// starting position, which is also what shows without JavaScript or with reduced motion.
+const K = 0.5523; // cubic Bézier constant for a quarter ellipse
+const f = (n: number) => n.toFixed(1);
+const meridianPath = (k: number) =>
+  `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
+  `C${f(200 + k)} ${f(200 + R * K)} ${f(200 + k * K)} ${200 + R} 200 ${200 + R}`;
+const meridians = Array.from({ length: halfMeridians }, (_, i) => {
+  const a = (2 * Math.PI * i) / halfMeridians;
+  const front = Math.sin(a) > 1e-9;
+  return { d: meridianPath(R * Math.cos(a)), front: front ? 1 : 0, back: front ? 0 : 1 - 0.5 * -Math.sin(a) };
+});
 // Orbit: a tilted ellipse. The satellite runs along the front half (over the sphere) first, then behind it.
 const orbit = { rx: 186, ry: 44 };
 const orbitPath = `M ${200 + orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 - orbit.rx} 200 A ${orbit.rx} ${orbit.ry} 0 1 1 ${200 + orbit.rx} 200`;
@@ -70,11 +79,7 @@ const cageTilt = 'rotate(27 200 200)';
     <!-- Meridians look exactly like the near side where they swap layers (at the rim) and dim gradually behind. -->
     <g class="globe-cage globe-cage-back" transform={cageTilt} fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
       <g class="globe-parallels-back">{latitudes.map((l) => <path d={l.back}></path>)}</g>
-      {
-        Array.from({ length: halfMeridians }, (_, i) => (
-          <path class="globe-meridian is-back" d={halfMeridian} vector-effect="non-scaling-stroke" style={meridianStyle(i)}></path>
-        ))
-      }
+      {meridians.map((m, i) => <path class="globe-meridian" data-back={i} d={m.d} opacity={f(m.back)}></path>)}
     </g>
 
     <circle cx="200" cy="200" r="134" fill="url(#globe-sphere)"></circle>
@@ -83,11 +88,7 @@ const cageTilt = 'rotate(27 200 200)';
     <!-- The near side of the cage, in front of the ball. -->
     <g class="globe-cage" transform={cageTilt} fill="none" stroke="url(#globe-wire)" stroke-width="3" stroke-linecap="round">
       {latitudes.map((l) => <path d={l.front}></path>)}
-      {
-        Array.from({ length: halfMeridians }, (_, i) => (
-          <path class="globe-meridian is-front" d={halfMeridian} vector-effect="non-scaling-stroke" style={meridianStyle(i)}></path>
-        ))
-      }
+      {meridians.map((m, i) => <path class="globe-meridian" data-front={i} d={m.d} opacity={m.front}></path>)}
       <circle cx="200" cy="200" r={R} stroke-width="4"></circle>
     </g>
 
@@ -102,3 +103,48 @@ const cageTilt = 'rotate(27 200 200)';
     </g>
   </svg>
 </div>
+
+<script>
+  // Turns the cage: redraws each half meridian's shape about 30 times a second while the globe is on screen.
+  // Drawing the true shape keeps the line width constant without scaling tricks, which made the browser
+  // repaint a huge area every frame.
+  const R = 150;
+  const K = 0.5523;
+  const PERIOD = 14000; // ms for a full turn
+  const f = (n: number) => n.toFixed(1);
+  const path = (k: number) =>
+    `M200 ${200 - R}C${f(200 + k * K)} ${200 - R} ${f(200 + k)} ${f(200 - R * K)} ${f(200 + k)} 200` +
+    `C${f(200 + k)} ${f(200 + R * K)} ${f(200 + k * K)} ${200 + R} 200 ${200 + R}`;
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const globe of document.querySelectorAll<HTMLElement>('.globe')) {
+      const fronts = [...globe.querySelectorAll<SVGPathElement>('[data-front]')];
+      const backs = [...globe.querySelectorAll<SVGPathElement>('[data-back]')];
+      const n = fronts.length;
+      let elapsed = 0;
+      let last = 0;
+      let raf = 0;
+      const frame = (now: number) => {
+        raf = requestAnimationFrame(frame);
+        if (last && now - last < 30) return;
+        elapsed += last ? Math.min(now - last, 100) : 0;
+        last = now;
+        const base = (elapsed / PERIOD) * 2 * Math.PI;
+        for (let i = 0; i < n; i++) {
+          const a = base + (2 * Math.PI * i) / n;
+          const d = path(R * Math.cos(a));
+          const s = Math.sin(a);
+          fronts[i].setAttribute('d', d);
+          backs[i].setAttribute('d', d);
+          fronts[i].setAttribute('opacity', s > 0 ? '1' : '0');
+          backs[i].setAttribute('opacity', s > 0 ? '0' : f(1 + 0.5 * s));
+        }
+      };
+      new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(raf);
+        last = 0;
+        if (e.isIntersecting) raf = requestAnimationFrame(frame);
+      }).observe(globe);
+    }
+  }
+</script>

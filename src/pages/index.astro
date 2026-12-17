@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import ChunkFlow from '../components/ChunkFlow.astro';
 import Globe from '../components/Globe.astro';
 import Icon from '../components/Icon.astro';
+import MmGrid from '../components/MmGrid.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ReleaseList from '../components/ReleaseList.astro';
 import ArticleCard from '../components/ArticleCard.astro';
@@ -30,6 +31,7 @@ const njSince = Math.min(...all.filter((r) => r.data.project === 'njdesktop').ma
   ]}
 >
   <header slot="hero" class="hero home-hero">
+    <MmGrid />
     <div class="hero-grid">
       <div class="hero-text">
         <p class="hero-hello rise" style="--i:0">Hi, I'm</p>

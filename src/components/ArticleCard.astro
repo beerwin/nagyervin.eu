@@ -2,6 +2,7 @@
 import { articlePath, readingMinutes, type Article } from '../data/articles';
 import { formatDate, isoDate } from '../data/releases';
 import Icon from './Icon.astro';
+import MmGrid from './MmGrid.astro';
 
 interface Props {
   article: Article;
@@ -17,6 +18,7 @@ const Heading = level === 2 ? 'h2' : 'h3';
 
 <article class="showcase-card article-card reveal" style={`--d:${delay}`}>
   <div class="article-visual" aria-hidden="true">
+    <MmGrid />
     <span class="article-value">{article.highlight.value}</span>
     <span class="article-value-label">{article.highlight.label}</span>
   </div>
