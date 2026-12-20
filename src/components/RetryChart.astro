@@ -1,0 +1,39 @@
+---
+/**
+ * Wait times of NE-Chunk-Uploader's retry strategies, computed with the same equations as
+ * src/retry/retries.js in the library (retryInterval = 1000 ms, 4 retries).
+ */
+const interval = 1000;
+const retries = 4;
+const strategies = [
+  { name: 'BaseRetryStrategy', note: 'waits the same interval every time', wait: () => interval },
+  { name: 'LinearBackOffRetryStrategy', note: 'waits n × interval', wait: (n: number) => Math.max(interval, n * interval) },
+  { name: 'ExponentialBackOffRetryStrategy', note: 'waits 2ⁿ × interval; best for endpoints with heavy throttling', wait: (n: number) => 2 ** n * interval },
+].map((s) => ({ ...s, curve: Array.from({ length: retries }, (_, i) => s.wait(i + 1)) }));
+const max = Math.max(...strategies.flatMap((s) => s.curve));
+---
+
+<div class="retry-chart">
+  {
+    strategies.map((s) => (
+      <div class="retry-row">
+        <div class="retry-name">
+          <code>{s.name}</code>
+          <span>{s.note}</span>
+        </div>
+        <ol class="retry-bars" aria-label={`${s.name} waits: ${s.curve.map((ms) => ms / 1000 + ' s').join(', ')}`}>
+          {s.curve.map((ms, i) => (
+            <li style={`--w:${(ms / max) * 100}%; --i:${i}`}>
+              <span class="bar" />
+              <span class="val">{ms / 1000} s</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+  <p class="retry-foot">
+    Waits before retries 1 to 4 with a 1&nbsp;s interval. <code>NoRetryStrategy</code>, the default, gives up after the
+    first failure.
+  </p>
+</div>

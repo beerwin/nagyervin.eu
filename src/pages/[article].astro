@@ -1,0 +1,71 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import MmGrid from '../components/MmGrid.astro';
+import { articlePath, getArticles, readingMinutes, type Article } from '../data/articles';
+import { formatDate, isoDate } from '../data/releases';
+
+export const getStaticPaths = (() =>
+  getArticles().map((article) => ({ params: { article: article.slug }, props: { article } }))) satisfies GetStaticPaths;
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const bodies = import.meta.glob<{ default: (props: object) => unknown }>('../articles/*.astro', { eager: true });
+const Body = bodies[`../articles/${article.slug}.astro`].default;
+
+const all = getArticles();
+const index = all.findIndex((a) => a.slug === article.slug);
+const newer = all[index - 1];
+const older = all[index + 1];
+---
+
+<Base
+  title={article.title}
+  description={article.description}
+  current="articles"
+  sections={article.sections}
+  published={article.date}
+>
+  <header slot="hero" class="hero page-hero article-hero">
+    <MmGrid />
+    <div class="hero-text">
+      <p class="badges rise" style="--i:0">
+        <a class="badge" href="/articles.html">{article.kind}</a>
+        <time datetime={isoDate(article.date)}>{formatDate(article.date)}</time>
+        <span>{readingMinutes(article)} min read</span>
+      </p>
+      <h1 class="rise" style="--i:1">{article.title}</h1>
+      <ul class="fact-chips rise" style="--i:2" aria-label="Setup">
+        {article.facts.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </header>
+
+  <article class="prose">
+    <Body />
+  </article>
+
+  <nav class="article-nav" aria-label="More articles">
+    {
+      older && (
+        <a class="article-nav-link" href={articlePath(older)}>
+          <span>Older article</span>
+          <strong>{older.title}</strong>
+        </a>
+      )
+    }
+    {
+      newer && (
+        <a class="article-nav-link newer" href={articlePath(newer)}>
+          <span>Newer article</span>
+          <strong>{newer.title}</strong>
+        </a>
+      )
+    }
+    <a class="button" href="/articles.html"><Icon name="book" />All articles</a>
+  </nav>
+</Base>

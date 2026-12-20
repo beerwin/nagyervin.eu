@@ -1,0 +1,58 @@
+---
+/**
+ * Screenshots of the live NjDesktop demo in each built-in theme, in a browser frame.
+ * Pure CSS: a radio group picks the theme and the shots crossfade.
+ */
+import { Image } from 'astro:assets';
+import cleanDark from '../assets/njdesktop/clean-dark.png';
+import cleanLight from '../assets/njdesktop/clean-light.png';
+import redmond7 from '../assets/njdesktop/redmond7.png';
+import defaultTheme from '../assets/njdesktop/default.png';
+
+const shots = [
+  { id: 'clean-dark', label: 'Clean Dark', src: cleanDark },
+  { id: 'clean-light', label: 'Clean Light', src: cleanLight },
+  { id: 'redmond7', label: 'Redmond 7', src: redmond7 },
+  { id: 'default', label: 'Default', src: defaultTheme },
+];
+
+const css = shots
+  .map((s) => `.gallery:has(#shot-${s.id}:checked) .gallery-shot[data-shot="${s.id}"]{opacity:1;transform:none;z-index:1}`)
+  .join('');
+---
+
+<div class="gallery">
+  <style is:inline set:html={css}></style>
+  <div class="browser">
+    <div class="browser-bar" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <div class="browser-url">njdesktop.nagyervin.eu</div>
+    </div>
+    <div class="gallery-frame">
+      {
+        shots.map((s, i) => (
+          <Image
+            class="gallery-shot"
+            data-shot={s.id}
+            src={s.src}
+            alt={`The NjDesktop demo in the ${s.label} theme: a desktop with icons and open windows showing a list view, a tree view and an icon list.`}
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 1200px) 60rem, 100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        ))
+      }
+    </div>
+  </div>
+  <fieldset class="gallery-picker">
+    <legend>Theme</legend>
+    {
+      shots.map((s, i) => (
+        <>
+          <input type="radio" name="nj-shot" id={`shot-${s.id}`} checked={i === 0} />
+          <label for={`shot-${s.id}`}>{s.label}</label>
+        </>
+      ))
+    }
+  </fieldset>
+</div>

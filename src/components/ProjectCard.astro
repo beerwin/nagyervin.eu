@@ -1,0 +1,46 @@
+---
+import type { Project } from '../data/projects';
+import { formatDate, getLatestRelease, isoDate } from '../data/releases';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  /** Stagger for the scroll reveal, in ms. */
+  delay?: number;
+}
+
+const { project, delay = 0 } = Astro.props;
+const latest = await getLatestRelease(project.id);
+---
+
+<article class="showcase-card reveal" style={`--d:${delay}`}>
+  <div class="card-visual">
+    <slot />
+  </div>
+  <div class="card-body">
+    <p class="badges">
+      <span class="badge">v{latest.data.version}</span>
+      <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time>
+    </p>
+    <h3 class="card-title">
+      <a href={project.path}>
+        {project.name}
+        <Icon name="arrow" class="card-arrow" />
+      </a>
+    </h3>
+    <p>{project.tagline}</p>
+    <ul class="links">
+      {
+        project.links
+          .filter((l) => l.label !== 'Documentation')
+          .map((link) => (
+            <li>
+              <a class="button small" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))
+      }
+    </ul>
+  </div>
+</article>

@@ -1,0 +1,39 @@
+---
+import { articlePath, readingMinutes, type Article } from '../data/articles';
+import { formatDate, isoDate } from '../data/releases';
+import Icon from './Icon.astro';
+import MmGrid from './MmGrid.astro';
+
+interface Props {
+  article: Article;
+  /** Stagger for the scroll reveal, in ms. */
+  delay?: number;
+  /** Heading level of the title: h3 in a section, h2 on the Articles page. */
+  level?: 2 | 3;
+}
+
+const { article, delay = 0, level = 3 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<article class="showcase-card article-card reveal" style={`--d:${delay}`}>
+  <div class="article-visual" aria-hidden="true">
+    <MmGrid />
+    <span class="article-value">{article.highlight.value}</span>
+    <span class="article-value-label">{article.highlight.label}</span>
+  </div>
+  <div class="card-body">
+    <p class="badges">
+      <span class="badge">{article.kind}</span>
+      <time datetime={isoDate(article.date)}>{formatDate(article.date)}</time>
+      <span>{readingMinutes(article)} min read</span>
+    </p>
+    <Heading class="card-title">
+      <a href={articlePath(article)}>
+        {article.title}
+        <Icon name="arrow" class="card-arrow" />
+      </a>
+    </Heading>
+    <p>{article.description}</p>
+  </div>
+</article>

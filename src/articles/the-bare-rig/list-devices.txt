@@ -1,0 +1,2 @@
+Available devices:
+  CUDA0: Quadro M4000 (8191 MiB, 7305 MiB free)

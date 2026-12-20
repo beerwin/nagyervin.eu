@@ -1,0 +1,202 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeWindow from '../components/CodeWindow.astro';
+import HotseatFlow from '../components/HotseatFlow.astro';
+import Icon from '../components/Icon.astro';
+import ProjectHero from '../components/ProjectHero.astro';
+import ReleaseList from '../components/ReleaseList.astro';
+import Shot from '../components/Shot.astro';
+import clientCoding from '../assets/hotseat/client-coding.png';
+import { projects } from '../data/projects';
+import { getReleases } from '../data/releases';
+
+const project = projects.hotseat;
+const releases = await getReleases('hotseat');
+
+// The README's Quick start, word for word (github.com/beerwin/hotseat, 17 December 2026).
+const quickStart = `
+# 1. Tools (pick your system's line)
+winget install ggml.llamacpp                     # Windows
+winget install astral-sh.uv
+brew install llama.cpp uv                        # macOS, or Linux with Homebrew
+
+# 2. Hotseat
+git clone https://github.com/beerwin/hotseat
+cd hotseat
+uv sync --all-extras          # --all-extras adds the desktop client (Qt); leave it out for the proxy only
+
+# 3. First run: writes your own config/ (hotseat.yaml, models.yaml) and lists the models
+uv run hotseat models
+uv run hotseat runners list   # shows the llama-server it found
+
+# 4. Models: the router (1.2 GB, needed) and one main model (any other: see "Adding models")
+uv run hotseat pull router qwen3.5-9b
+
+# 5. Run it
+uv run hotseat serve          # the proxy on http://127.0.0.1:8642
+uv run hotseat gui            # the desktop client, in another terminal (it starts the proxy if needed)
+`;
+---
+
+<Base
+  title="Hotseat"
+  description="Hotseat: a local LLM proxy that picks and swaps llama.cpp models per request, with OpenAI and Anthropic APIs, a desktop client and image generation. MIT licensed."
+  current="hotseat"
+  sections={[
+    { label: 'What it does', id: 'hotseat' },
+    { label: 'Quick start', id: 'quick-start' },
+    { label: 'How a model is chosen', id: 'routing' },
+    { label: 'Desktop client', id: 'client' },
+    { label: 'Documentation', id: 'docs' },
+    { label: 'News', id: 'news' },
+  ]}
+>
+  <ProjectHero slot="hero" project={project}>
+    <HotseatFlow slot="visual" />
+  </ProjectHero>
+
+  <section id="hotseat" aria-labelledby="what-title">
+    <h2 id="what-title" class="reveal">What it does</h2>
+    <ul class="features">
+      <li class="feature reveal">
+        <span class="feature-icon"><Icon name="route" /></span>
+        <h3>It picks the model, unless you do</h3>
+        <p>
+          Rules read each request first: a picture needs a model that sees, sound one that hears, a traceback a coding
+          model. When the rules can't tell, a small router model answers with one word. Name a model and that one answers
+          instead.
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:90">
+        <span class="feature-icon"><Icon name="chip" /></span>
+        <h3>Each model on its own engine</h3>
+        <p>
+          A runner is a named llama-server build, and each model picks one per operating system. Official builds are
+          downloaded, others built from source, and <code>hotseat runners bench</code> compares them on your machine.
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:180">
+        <span class="feature-icon"><Icon name="disk" /></span>
+        <h3>Swaps keep their work</h3>
+        <p>
+          One main model is loaded at a time. Before a swap its cache is saved to disk and restored when it comes back, so
+          a long conversation goes on without reading the whole prompt again.
+        </p>
+      </li>
+      <li class="feature reveal">
+        <span class="feature-icon"><Icon name="terminal" /></span>
+        <h3>Claude Code and OpenAI tools</h3>
+        <p>
+          It speaks <code>/v1/chat/completions</code> and <code>/v1/messages</code>, and keeps slow streams alive, so Claude
+          Code and any OpenAI-compatible tool can work against local models.
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:90">
+        <span class="feature-icon"><Icon name="image" /></span>
+        <h3>Pictures too</h3>
+        <p>
+          Image models run through stable-diffusion.cpp. While a picture is made, the language model is unloaded to free
+          the GPU and other requests wait.
+        </p>
+      </li>
+      <li class="feature reveal" style="--d:180">
+        <span class="feature-icon"><Icon name="browser" /></span>
+        <h3>A desktop client</h3>
+        <p>
+          <code>hotseat gui</code> chats with the models about the files in one folder, with file and command tools, MCP
+          servers, skills, and a system prompt per model.
+        </p>
+      </li>
+    </ul>
+
+    <h3 class="subhead reveal">Background</h3>
+    <p class="reveal">
+      Hotseat is written for one machine with a small GPU and plenty of system RAM, where the fastest setup differs model
+      by model. The <a href="/local-model-harness.html">build log</a> tells how it came about on a 2015 workstation, with
+      the measurements behind its choices.
+    </p>
+  </section>
+
+  <section id="quick-start" aria-labelledby="quick-start-title">
+    <h2 id="quick-start-title" class="reveal">Quick start</h2>
+    <div class="reveal">
+      <p>
+          You need <a href="https://docs.astral.sh/uv/">uv</a>, git, and llama.cpp's <code>llama-server</code>. Any GPU
+          llama.cpp supports works (Vulkan, CUDA, Metal), and so does a CPU on its own. The shipped model list targets an
+          8 GB GPU with 32 GB or more of system RAM.
+      </p>
+      <CodeWindow title="Quick start" lang="sh" code={quickStart} />
+      <p>
+          Then point a client at it: <code>scripts/claude-local.sh</code> (or <code>scripts\claude-local.cmd</code> on
+          Windows) starts Claude Code on it, and any OpenAI-compatible tool can use <code>http://127.0.0.1:8642/v1</code>
+          with the model <code>auto</code>.
+      </p>
+    </div>
+    <div class="callout reveal">
+      <span class="mark">Note</span>
+      <p>
+        Hotseat downloads and runs what you tell it to: model files from Hugging Face and llama-server programs from
+        GitHub, or built from their source. Choosing and vetting them is your own responsibility, as are their licenses.
+      </p>
+    </div>
+  </section>
+
+  <section id="routing" aria-labelledby="routing-title">
+    <h2 id="routing-title" class="reveal">How a model is chosen</h2>
+    <ol class="step-list reveal">
+      <li><strong>By name.</strong> A model id such as <code>qwen3.5-9b</code>, or <code>auto:code</code>, <code>auto:reasoning</code> and the like.</li>
+      <li><strong>Background calls.</strong> Claude Code's small title and summary calls go to the router model, so they never cause a swap.</li>
+      <li><strong>Same conversation.</strong> A conversation stays on the model it started on, unless a new request needs something that model lacks.</li>
+      <li><strong>Rules.</strong> Audio means a model that hears, an image one that sees; code fences, tracebacks or file names mean code.</li>
+      <li><strong>Router model.</strong> Otherwise a small model on the CPU classifies the task as code, reasoning or chat.</li>
+      <li>
+        <strong>Policy.</strong> The best model for that task wins, if it can do everything the request needs, fits the
+        prompt and the GPU memory budget, and is downloaded.
+      </li>
+    </ol>
+    <p class="reveal">
+      Each answer carries <code>X-Hotseat-Model</code> and <code>X-Hotseat-Route</code> headers, and the server log prints
+      every decision.
+    </p>
+  </section>
+
+  <section id="client" aria-labelledby="client-title">
+    <h2 id="client-title" class="reveal">The desktop client</h2>
+    <p class="reveal">
+      A window around one project folder: a file tree on the left, the chat in the middle, opened files on the right. The
+      model reads, searches and edits the files, runs commands, and checks its own answer; each write can show a diff to
+      approve. Everything is set up in an Options window, without touching a file.
+    </p>
+    <Shot
+      src={clientCoding}
+      alt="The desktop client after a coding task: Qwen3-Coder edited calc.py, ran it, and checked its own answer"
+      caption="The client from a build before the rename: the coding model added a function to calc.py, ran it, and checked that its summary matched what it did."
+    />
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title" class="reveal">Documentation</h2>
+    <ul class="tiles three">
+      <li class="reveal">
+        <a href="https://github.com/beerwin/hotseat/blob/main/README.md">
+          <Icon name="book" /><strong>Documentation</strong><span>github.com/beerwin/hotseat README</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:90">
+        <a href="https://github.com/beerwin/hotseat">
+          <Icon name="github" /><strong>GitHub repository</strong><span>github.com/beerwin/hotseat</span>
+        </a>
+      </li>
+      <li class="reveal" style="--d:180">
+        <a href="/local-model-harness.html">
+          <Icon name="article" /><strong>Build log</strong><span>Building Hotseat on a 2015 workstation</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="news" aria-labelledby="news-title">
+    <h2 id="news-title" class="reveal">News</h2>
+    <ReleaseList releases={releases} />
+  </section>
+</Base>
